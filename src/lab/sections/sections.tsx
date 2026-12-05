@@ -47,11 +47,20 @@ export function Work() {
           const [from, to] = years(j.period);
           const inner = (
             <>
+              <span className="s-job-top">
+              {j.logo ? (
+                <img className="s-job-logo" src={j.logo} alt="" width={40} height={40} loading="lazy" decoding="async" />
+              ) : (
+                <span className="s-job-logo s-job-logo--letter" aria-hidden="true">
+                  {j.company[0]}
+                </span>
+              )}
               <span className="s-job-when">
                 {to === "Now" && <b className="s-job-now" aria-hidden="true" />}
                 {from}
                 <i aria-hidden="true" />
                 {to}
+              </span>
               </span>
               <span className="s-job-co">
                 {j.company}

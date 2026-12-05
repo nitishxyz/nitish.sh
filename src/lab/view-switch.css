@@ -41,5 +41,5 @@ body.lab .view-switch button[aria-pressed="true"] {
 body.lab .view-switch button:focus-visible { outline: 2px solid #f5f1ea; outline-offset: 2px; }
 .view-switch svg { width: 16px; height: 16px; display: block; }
 
-/* A visitor who chose panels: keep the server-rendered grid out of sight until panels replace it. */
-html[data-view="panels"]:not([data-view-ready]) body.lab { visibility: hidden; }
+/* A visitor who chose the grid: keep the server-rendered panels out of sight until the grid replaces them. */
+html[data-view="grid"]:not([data-view-ready]) body.lab { visibility: hidden; }

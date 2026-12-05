@@ -44,7 +44,7 @@ const canonical = Astro.props.canonical ?? livePath(Astro.url.pathname);
       viewScript && (
         <script is:inline>
           try {
-            if (localStorage.getItem("home-view") === "panels") document.documentElement.dataset.view = "panels";
+            if (localStorage.getItem("home-view") === "grid") document.documentElement.dataset.view = "grid";
           } catch {}
           // Never leave the page hidden if the app fails to start.
           setTimeout(() => (document.documentElement.dataset.viewReady = ""), 2500);

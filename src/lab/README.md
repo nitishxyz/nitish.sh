@@ -6,7 +6,7 @@ no mascot illustrations. He kept both directions as two views of one page:
 
 | Page | What |
 |---|---|
-| `/` | The homepage, in two views switched in place by the icons at the bottom right: **grid** (`grid/`, the default) and **panels** (`panels/`). `Home.tsx` holds the choice and remembers it. |
+| `/` | The homepage, in two views switched in place by the icons at the bottom right: **panels** (`panels/`, the default) and **grid** (`grid/`). `Home.tsx` holds the choice and remembers it. |
 | `/blog`, `/blog/<id>/` | The blog (`blog/`, `sections/`). |
 | `/lab/minis` | Every miniature at 300, 520 and 900 px wide (not indexed). |
 | `/lab/frame?src=/&w=390&h=844` | Any page in a frame of a given width. |

@@ -8,25 +8,25 @@ export type View = "grid" | "panels";
 export const VIEW_KEY = "home-view";
 
 /**
- * The homepage, in the view the visitor picked. The server renders the grid; a visitor who
- * chose panels before gets them right after hydration (the head script keeps the grid hidden
- * until then). Switching replaces the view in place: same URL, back to the top.
+ * The homepage, in the view the visitor picked. The server renders panels (the default); a
+ * visitor who chose the grid before gets it right after hydration (the head script keeps the
+ * panels hidden until then). Switching replaces the view in place: same URL, back to the top.
  */
 export function Home({ posts }: { posts: PostLink[] }) {
-  const [view, setView] = useState<View>("grid");
+  const [view, setView] = useState<View>("panels");
 
   useEffect(() => {
     try {
-      if (localStorage.getItem(VIEW_KEY) === "panels") setView("panels");
+      if (localStorage.getItem(VIEW_KEY) === "grid") setView("grid");
     } catch {
-      // No storage: the grid it is.
+      // No storage: panels it is.
     }
   }, []);
 
   // Show the page once the view on screen is the one wanted.
   useEffect(() => {
     const html = document.documentElement;
-    if (html.dataset.view !== "panels" || view === "panels") html.dataset.viewReady = "";
+    if (html.dataset.view !== "grid" || view === "grid") html.dataset.viewReady = "";
   }, [view]);
 
   const pick = (next: View) => {

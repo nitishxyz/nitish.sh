@@ -1,3 +1,9 @@
+import mirageLogo from "./assets/companies/mirage.webp?url";
+import ngraveLogo from "./assets/companies/ngrave.webp?url";
+import shapemanLogo from "./assets/companies/shapeman.webp?url";
+import sontseLogo from "./assets/companies/sontse.webp?url";
+import supthoLogo from "./assets/companies/suptho.webp?url";
+
 /**
  * What the lab homepages show. One list for both layouts, so they differ in layout only.
  * Colours are each project's own (taken from its repo's brand files and tokens).
@@ -216,6 +222,8 @@ export const smallProjects: SmallProject[] = [
 
 export interface Job {
   company: string;
+  /** The company's logo (src/lab/assets/companies, from its LinkedIn page). */
+  logo?: string;
   url?: string;
   role: string;
   period: string;
@@ -223,12 +231,12 @@ export interface Job {
 }
 
 export const jobs: Job[] = [
-  // TODO(nitish): the resume calls it "Mirage Foundation"; you asked for "Mirage Research". No link: add `url` if there is a public one.
-  { company: "Mirage Research", role: "Senior Software Engineer", period: "2026 — Now", line: "A decentralized social network: its iOS and Android app, and the node's APIs." },
-  { company: "Ngrave", url: "https://ngrave.io", role: "Senior Mobile Engineer", period: "2025 — 2026", line: "Moved the Liquid wallet to Expo and the New Architecture." },
-  { company: "Suptho", role: "Full-Stack Developer", period: "2022 — 2025", line: "Owned the stack as a map-based social app grew to 87k+ users." },
-  { company: "Sontse Technology", role: "React Native Developer", period: "2021 — 2022", line: "Built a social app MVP from concept to release." },
-  { company: "Shapeman Technologies", role: "React Native Developer", period: "2020 — 2021", line: "Cross-platform apps for consultancy clients." },
+  // Now Mirage Research (a biotech lab); the work here was on Mirage, its social network (mirage.foundation).
+  { company: "Mirage Research", logo: mirageLogo, url: "https://mirage.foundation", role: "Senior Software Engineer", period: "2026 — Now", line: "A decentralized social network: its iOS and Android app, and the node's APIs." },
+  { company: "Ngrave", logo: ngraveLogo, url: "https://ngrave.io", role: "Senior Mobile Engineer", period: "2025 — 2026", line: "Moved the Liquid wallet to Expo and the New Architecture." },
+  { company: "Suptho", logo: supthoLogo, role: "Full-Stack Developer", period: "2022 — 2025", line: "Owned the stack as a map-based social app grew to 87k+ users." },
+  { company: "Sontse Technology", logo: sontseLogo, role: "React Native Developer", period: "2021 — 2022", line: "Built a social app MVP from concept to release." },
+  { company: "Shapeman Technologies", logo: shapemanLogo, role: "React Native Developer", period: "2020 — 2021", line: "Cross-platform apps for consultancy clients." },
 ];
 
 export const contact = {
