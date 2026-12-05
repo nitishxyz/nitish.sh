@@ -1,0 +1,45 @@
+/*
+ * The frame every miniature is drawn in: a 56 × 40 em canvas that scales with its container.
+ * 1em = 1/56 of the frame's width, so a miniature sized in em looks the same in a 300 px tile
+ * and a 1000 px panel. The frame is transparent: the layout paints the colour block behind it.
+ */
+.mini {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 7 / 5;
+  /* A miniature is a picture: no selection, no pointer events unless it asks for them. */
+  user-select: none;
+  -webkit-user-select: none;
+}
+.mini-in {
+  position: absolute;
+  inset: 0;
+  font-size: calc(100cqw / 56);
+  line-height: 1.3;
+  display: grid;
+  place-items: center;
+  font-family: var(--font);
+  font-variation-settings: var(--rond-ui);
+  color: var(--ink);
+}
+/* Off screen or reduced motion: every CSS animation inside holds its frame. */
+.mini[data-playing="false"] *,
+.mini[data-playing="false"] *::before,
+.mini[data-playing="false"] *::after {
+  animation-play-state: paused !important;
+}
+
+/* The placeholder a miniature shows until it is drawn. */
+.mini-todo {
+  width: 44em;
+  height: 30em;
+  border-radius: 2em;
+  background: rgba(255, 255, 255, 0.7);
+  border: 0.2em dashed currentColor;
+  display: grid;
+  place-items: center;
+  font-size: 1em;
+  opacity: 0.6;
+}
+.mini-todo span { font-size: 2.4em; font-weight: 680; }

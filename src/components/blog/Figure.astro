@@ -1,0 +1,23 @@
+---
+/**
+ * The frame every blog figure sits in: a rounded card that paints its own surface, font and
+ * colours (so it reads the same on the dark live blog and the light new one) and a caption.
+ * Colour comes from the post's pastel when the page sets --tint / --tint-on / --tint-accent.
+ */
+import "./blog-figures.css";
+
+interface Props {
+  /** What the figure shows, in a sentence or two. */
+  caption: string;
+  class?: string;
+}
+
+const { caption, class: className } = Astro.props;
+---
+
+<figure class:list={["bf-root", "bf-fig", className]}>
+  <div class="bf-canvas">
+    <slot />
+  </div>
+  <figcaption class="bf-cap">{caption}</figcaption>
+</figure>

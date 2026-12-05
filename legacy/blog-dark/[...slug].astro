@@ -1,0 +1,30 @@
+---
+import { type CollectionEntry, getCollection, render } from "astro:content";
+import BlogPost from "../../layouts/BlogPost.astro";
+import { allPosts } from "../../lab/posts";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog");
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: post,
+  }));
+}
+type Props = CollectionEntry<"blog">;
+
+const post = Astro.props;
+const { Content, headings } = await render(post);
+
+// The post's shared-link image wears the post's own colour (og/render.mjs).
+const link = (await allPosts()).find((p) => p.entry.id === post.id)?.link;
+const published = post.data.pubDate.toLocaleDateString("en-us", { year: "numeric", month: "short", day: "numeric" });
+const ogCard = { kind: "post" as const, tint: link?.tint, meta: link ? `${published} · ${link.minutes} min read` : published };
+
+const wordsPerMinute = 200;
+const wordCount = post.body?.split(/\s+/).length || 0;
+const readingTime = Math.max(1, Math.ceil(wordCount / wordsPerMinute));
+---
+
+<BlogPost {...post.data} readingTime={readingTime} headings={headings} ogCard={ogCard}>
+  <Content />
+</BlogPost>

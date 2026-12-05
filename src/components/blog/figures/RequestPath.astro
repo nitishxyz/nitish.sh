@@ -1,0 +1,36 @@
+---
+/**
+ * The path one GraphQL request takes in the finished project: the HTTP API that serverless.yml
+ * declares, the Lambda running Apollo Server, Prisma Client inside it, and Neon through the
+ * pooled DATABASE_URL.
+ */
+import Arrow from "../Arrow.astro";
+import Box from "../Box.astro";
+import Figure from "../Figure.astro";
+---
+
+<Figure
+  caption="The path of one GraphQL request. API Gateway's HTTP API invokes the graphql Lambda function; Apollo Server runs the resolver, which queries through Prisma Client over Neon's pooled connection. The response travels back the same way."
+>
+  <div class="bf-rp">
+    <div class="bf-flow">
+      <Box title="Client" detail="POST / with a GraphQL query" />
+      <Arrow />
+      <Box title="API Gateway (HTTP API)" detail="httpApi events: POST / and GET /" />
+      <Arrow label="an API Gateway v2 event" />
+      <div class="bf-rp-group">
+        <p class="bf-rp-group-head"><b>AWS Lambda: graphql</b><span>handler: src/server.graphqlHandler</span></p>
+        <Box title="Apollo Server" detail="startServerAndCreateLambdaHandler" />
+        <Arrow>a resolver, e.g. <span class="bf-mono">fetchUsers</span></Arrow>
+        <Box title="Prisma Client" detail="prisma.user.findMany({ include: { posts: true } })" />
+      </div>
+      <Arrow><span class="bf-mono">DATABASE_URL</span>: the pooled connection (<span class="bf-mono">pgbouncer=true</span>)</Arrow>
+      <div class="bf-rp-group bf-rp-group--db">
+        <p class="bf-rp-group-head"><b>Neon serverless Postgres</b></p>
+        <Box title="Connection pooler" detail="connections cached and reused" />
+        <Arrow />
+        <Box title="Postgres" detail="User and Post tables" />
+      </div>
+    </div>
+  </div>
+</Figure>

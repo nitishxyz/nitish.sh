@@ -1,0 +1,31 @@
+---
+/**
+ * A labelled box in a diagram: a title, an optional line of code-like detail and optional
+ * children (nested boxes). tone: plain (white), tint (the post's pastel), ghost (dashed).
+ */
+interface Props {
+  title?: string;
+  detail?: string;
+  tone?: "plain" | "tint" | "ghost" | "raised";
+  /** A small tag at the top right, such as "iOS only". */
+  tag?: string;
+  class?: string;
+  style?: string;
+  [key: `data-${string}`]: string;
+}
+
+const { title, detail, tone = "plain", tag, class: className, ...rest } = Astro.props;
+---
+
+<div class:list={["bf-box", `bf-box--${tone}`, className]} {...rest}>
+  {
+    (title || tag) && (
+      <span class="bf-box-head">
+        {title && <span class="bf-box-title">{title}</span>}
+        {tag && <span class="bf-tag">{tag}</span>}
+      </span>
+    )
+  }
+  {detail && <span class="bf-box-detail">{detail}</span>}
+  <slot />
+</div>

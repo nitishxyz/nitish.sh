@@ -1,0 +1,207 @@
+---
+import { Image } from "astro:assets";
+import { getCollection } from "astro:content";
+import BaseHead from "../components/BaseHead.astro";
+import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "../consts";
+import { jobs, projects, type Thing } from "../data/site";
+import "../styles/home.css";
+
+import robot from "../assets/things/robot.png";
+import invoice from "../assets/things/invoice.png";
+import anvil from "../assets/things/anvil.png";
+import jar from "../assets/things/jar.png";
+import notes from "../assets/things/notes.png";
+import wallet from "../assets/things/wallet.png";
+import pin from "../assets/things/pin.png";
+
+const things = { robot, invoice, anvil, jar, notes, wallet, pin } satisfies Record<Thing, ImageMetadata>;
+
+const posts = (await getCollection("blog"))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 4);
+
+const structuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: SITE_TITLE,
+    url: SITE_URL,
+    description: SITE_DESCRIPTION,
+    jobTitle: "Senior Software Engineer",
+    email: "mailto:me@nitish.sh",
+    sameAs: [
+      "https://github.com/nitishxyz",
+      "https://x.com/nitishxyz",
+      "https://www.linkedin.com/in/nitishxyz/",
+    ],
+    knowsAbout: ["React Native", "Expo", "TypeScript", "Node.js", "PostgreSQL", "AWS", "Solana", "CI/CD"],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_TITLE,
+    url: SITE_URL,
+    description: SITE_DESCRIPTION,
+    inLanguage: "en",
+  },
+];
+
+const fmtDate = (d: Date) => d.toLocaleDateString("en-us", { year: "numeric", month: "short" });
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead
+      title={`${SITE_TITLE} | Senior Software Engineer`}
+      description={SITE_DESCRIPTION}
+      structuredData={structuredData}
+    />
+    <script is:inline>document.documentElement.classList.add("js");</script>
+    <link rel="preload" href="/fonts/allo-var-latin.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body class="home">
+    <nav class="topbar wrap" aria-label="Main">
+      <a href="/" class="brand">nitish<span>.sh</span></a>
+      <div class="topbar-links">
+        <a href="#work">Work</a>
+        <a href="#writing">Writing</a>
+        <a href="/resume.pdf" data-s-event="Resume click">Resume</a>
+        <a href="#hi" class="pill">Say hi</a>
+      </div>
+    </nav>
+
+    <main id="trail" class="wrap">
+      <svg class="trail-svg" aria-hidden="true">
+        <defs><clipPath id="trail-clip"><rect x="0" y="0" width="0" height="0"></rect></clipPath></defs>
+        <path class="trail-base"></path>
+        <path class="trail-done" clip-path="url(#trail-clip)"></path>
+        <g class="ropes"></g>
+      </svg>
+      <div class="traveller" aria-hidden="true"></div>
+
+      <!-- HERO -->
+      <section class="stop stop--hero">
+        <div class="words">
+          <p class="status"><span class="dot"></span> Available for work</p>
+          <h1 class="display display--xl">Hi, I'm<br />Nitish.</h1>
+          <p class="lede">
+            Senior software engineer, mobile &amp; full-stack. I build apps, dev tools and
+            things that move money.
+          </p>
+        </div>
+        <div class="visual">
+          <div class="slot" data-pose="wave" data-flip="1"></div>
+        </div>
+      </section>
+
+      <p class="label" id="work-label">Things I shipped</p>
+
+      <!-- PROJECTS -->
+      {projects.map((p, i) => {
+        const rev = i % 2 === 0;
+        return (
+          <section class:list={["stop", { "stop--rev": rev }]} aria-label={p.name}>
+            <div class="words">
+              <h2 class="display">
+                <a href={p.url} target="_blank" rel="noreferrer noopener" data-s-event="Project link click" data-s-event-props={`project=${p.name}`}>
+                  {p.name}<span class="arrow">↗</span>
+                </a>
+              </h2>
+              <p class="line">{p.line}</p>
+              <p class="meta">{p.tech.join(" · ")}</p>
+              {p.award && (
+                <a class="award" href={p.award.url} target="_blank" rel="noreferrer noopener" data-s-event="Project award link click" data-s-event-props={`project=${p.name}`}>
+                  ★ {p.award.label}
+                </a>
+              )}
+            </div>
+            <div class="visual">
+              <Image class:list={["thing", { "thing--wide": p.thing === "notes" }]} src={things[p.thing]} alt="" width={p.thing === "notes" ? 480 : 320} />
+              <div class="slot" data-pose={p.pose} data-flip={rev ? "0" : "1"}></div>
+            </div>
+          </section>
+        );
+      })}
+
+      <!-- WORK -->
+      <section class="stop stop--block" id="work" aria-label="Work">
+        <div class="words">
+          <h2 class="display">Work</h2>
+          <p class="line">Five-plus years shipping production mobile and full-stack products.</p>
+        </div>
+        <div class="visual">
+          <Image class="thing" src={wallet} alt="" width={320} />
+          <div class="slot" data-pose="point" data-flip="1"></div>
+        </div>
+        <ol class="jobs">
+          {jobs.map((j) => (
+            <li>
+              <span class="job-period">{j.period}</span>
+              <span class="job-main">
+                <span class="job-title">
+                  {j.role} ·{" "}
+                  {j.url ? (
+                    <a href={j.url} target="_blank" rel="noreferrer noopener" data-s-event="Company link click" data-s-event-props={`company=${j.company}`}>{j.company}</a>
+                  ) : (
+                    j.company
+                  )}
+                </span>
+                <span class="job-line">{j.line}</span>
+              </span>
+            </li>
+          ))}
+          <li class="jobs-more"><a href="/resume.pdf" data-s-event="Resume click">Full resume →</a></li>
+        </ol>
+      </section>
+
+      <!-- WRITING -->
+      <section class="stop stop--block stop--rev" id="writing" aria-label="Writing">
+        <div class="words">
+          <h2 class="display">Writing</h2>
+          <p class="line">Notes on building things, mostly mobile.</p>
+        </div>
+        <div class="visual">
+          <div class="slot" data-pose="read" data-flip="0"></div>
+        </div>
+        <ul class="posts">
+          {posts.map((post) => (
+            <li>
+              <a href={`/blog/${post.id}/`} data-s-event="Blog post click" data-s-event-props={`post=${post.id}`}>
+                <span class="post-title">{post.data.title}</span>
+                <span class="post-date">{fmtDate(post.data.pubDate)}</span>
+              </a>
+            </li>
+          ))}
+          <li class="jobs-more"><a href="/blog" data-s-event="View all posts click">All posts →</a></li>
+        </ul>
+      </section>
+
+      <!-- SAY HI -->
+      <section class="stop stop--hi" id="hi" aria-label="Contact">
+        <div class="visual">
+          <div class="slot" data-pose="sit" data-flip="0"></div>
+        </div>
+        <div class="words">
+          <h2 class="display display--xl">Say hi.</h2>
+          <a class="email" href="mailto:me@nitish.sh" data-s-event="Contact link click" data-s-event-props="method=email">me@nitish.sh</a>
+          <p class="socials">
+            <a href="https://github.com/nitishxyz" target="_blank" rel="noreferrer noopener" data-s-event="Social link click" data-s-event-props="platform=github">GitHub</a>
+            <a href="https://x.com/nitishxyz" target="_blank" rel="noreferrer noopener" data-s-event="Social link click" data-s-event-props="platform=twitter">X</a>
+            <a href="https://www.linkedin.com/in/nitishxyz/" target="_blank" rel="noreferrer noopener" data-s-event="Social link click" data-s-event-props="platform=linkedin">LinkedIn</a>
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap foot">
+      <span>© {new Date().getFullYear()} Nitish Sharma</span>
+      <span>Built with <a href="https://ottocode.io" target="_blank" rel="noreferrer">otto</a> &amp; Astro</span>
+    </footer>
+
+    <script>
+      import { initTrail } from "../scripts/trail";
+      initTrail();
+    </script>
+  </body>
+</html>

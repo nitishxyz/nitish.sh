@@ -1,0 +1,22 @@
+---
+/**
+ * A connector between two boxes in a flow, with an optional label (real text).
+ * Points down; a figure's own CSS can turn it sideways (see .bf-sm-link).
+ * `back` adds a second head for a two-way link. Children, when given, are the label (for mixed text and code).
+ */
+interface Props {
+  label?: string;
+  back?: boolean;
+  /** Set the label as code (a command). */
+  mono?: boolean;
+  class?: string;
+}
+
+const { label, back = false, mono = false, class: className } = Astro.props;
+const rich = Astro.slots.has("default");
+---
+
+<div class:list={["bf-arrow", { "bf-arrow--both": back }, className]}>
+  <span class="bf-arrow-line" aria-hidden="true">{back && <i class="bf-head-up"></i>}</span>
+  {rich ? <span class="bf-arrow-label"><slot /></span> : label && <span class="bf-arrow-label">{mono ? <span class="bf-mono">{label}</span> : label}</span>}
+</div>

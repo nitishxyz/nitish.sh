@@ -1,0 +1,54 @@
+---
+/**
+ * The payment as a sequence across the three parties in the post: the React Native app, the
+ * web page in its WebView (hosted on Firebase) and PayPal. Steps follow the post's code.
+ */
+import Figure from "../Figure.astro";
+---
+
+<Figure
+  caption="One payment, start to finish. The app opens the hosted page in a WebView, the page talks to PayPal through the JavaScript SDK, and the result comes back to the app as a message that onMessage reads."
+>
+  <div class="bf-seq">
+    <div class="bf-seq-lanes" aria-hidden="true">
+      <span class="bf-seq-lane"><b>React Native app</b><span>Modal + WebView</span></span>
+      <span class="bf-seq-lane"><b>Web page</b><span>on Firebase Hosting</span></span>
+      <span class="bf-seq-lane bf-seq-lane--paypal"><b>PayPal</b><span>JS SDK, sandbox</span></span>
+    </div>
+
+    <div class="bf-seq-steps" role="list">
+      <div class="bf-seq-step" role="listitem" style="--i:0">
+        <p class="bf-seq-text"><span class="bf-seq-n" aria-hidden="true">1</span><span><em>App:</em> the user taps “Pay Using PayPal”; <span class="bf-mono">setShowGateway(true)</span> opens the Modal</span></p>
+        <div class="bf-seq-track" aria-hidden="true"><span class="bf-seq-self bf-seq-self--a"></span></div>
+      </div>
+      <div class="bf-seq-step" role="listitem" style="--i:1">
+        <p class="bf-seq-text"><span class="bf-seq-n" aria-hidden="true">2</span><span><em>App → page:</em> the WebView loads <span class="bf-mono">https://my-pay-web.web.app/</span></span></p>
+        <div class="bf-seq-track" aria-hidden="true"><span class="bf-seq-msg bf-seq-msg--ab"></span></div>
+      </div>
+      <div class="bf-seq-step" role="listitem" style="--i:2">
+        <p class="bf-seq-text"><span class="bf-seq-n" aria-hidden="true">3</span><span><em>Page → PayPal:</em> the PayPal button calls <span class="bf-mono">createOrder</span> for a value of <span class="bf-mono">"1"</span> USD</span></p>
+        <div class="bf-seq-track" aria-hidden="true"><span class="bf-seq-msg bf-seq-msg--bc"></span></div>
+      </div>
+      <div class="bf-seq-step" role="listitem" style="--i:3">
+        <p class="bf-seq-text"><span class="bf-seq-n" aria-hidden="true">4</span><span><em>PayPal:</em> the buyer approves, here with a sandbox account</span></p>
+        <div class="bf-seq-track" aria-hidden="true"><span class="bf-seq-self bf-seq-self--c"></span></div>
+      </div>
+      <div class="bf-seq-step" role="listitem" style="--i:4">
+        <p class="bf-seq-text"><span class="bf-seq-n" aria-hidden="true">5</span><span><em>PayPal ⇄ page:</em> <span class="bf-mono">onApprove</span> runs <span class="bf-mono">actions.order.capture()</span> and gets the order back</span></p>
+        <div class="bf-seq-track" aria-hidden="true"><span class="bf-seq-msg bf-seq-msg--bc bf-seq-msg--both"><i class="bf-head-up"></i></span></div>
+      </div>
+      <div class="bf-seq-step" role="listitem" style="--i:5">
+        <p class="bf-seq-text"><span class="bf-seq-n" aria-hidden="true">6</span><span><em>Page → app:</em> <span class="bf-mono">window.ReactNativeWebView.postMessage(JSON.stringify(order))</span>; on cancel or error it posts <span class="bf-mono">{"{ err, status: \"FAILED\" }"}</span></span></p>
+        <div class="bf-seq-track" aria-hidden="true"><span class="bf-seq-msg bf-seq-msg--ab bf-seq-msg--back"></span></div>
+      </div>
+      <div class="bf-seq-step" role="listitem" style="--i:6">
+        <p class="bf-seq-text"><span class="bf-seq-n" aria-hidden="true">7</span><span><em>App:</em> <span class="bf-mono">onMessage</span> closes the gateway, parses the data and checks <span class="bf-mono">status === "COMPLETED"</span></span></p>
+        <div class="bf-seq-track" aria-hidden="true"><span class="bf-seq-self bf-seq-self--a"></span></div>
+        <p class="bf-seq-out">
+          <span class="bf-chip bf-chip--ok">COMPLETED: “PAYMENT MADE SUCCESSFULLY!”</span>
+          <span class="bf-chip bf-chip--off">otherwise: “PAYMENT FAILED. PLEASE TRY AGAIN.”</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</Figure>

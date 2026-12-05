@@ -1,0 +1,36 @@
+---
+// The top bar and footer of the blog pages, around the page's own content.
+import { Face } from "../Face";
+import { BLOG_BASE, contact, HOME } from "../projects";
+import "./blog.css";
+
+interface Props {
+  /** Where the visitor came from, for analytics ("blog_index" or "blog_post"). */
+  from: string;
+}
+const { from } = Astro.props;
+---
+
+<div class="b">
+  <header class="b-bar">
+    <a class="b-brand" href={HOME} data-s-event="Back home click" data-s-event-props={`from=${from}`}>
+      <Face name="Nitish" className="b-brand-face" />
+      <span>nitish<i>.sh</i></span>
+    </a>
+    <nav class="b-nav" aria-label="Site">
+      <a href={`${HOME}#work`}>Work</a>
+      <a href={BLOG_BASE} aria-current={from === "blog_index" ? "page" : undefined}>Writing</a>
+      <a href={contact.resume} data-s-event="Resume click">Resume</a>
+      <a class="b-hi" href={`mailto:${contact.email}`} data-s-event="Contact link click" data-s-event-props="method=email">Say hi</a>
+    </nav>
+  </header>
+
+  <slot />
+
+  <footer class="b-foot">
+    <span>© {new Date().getFullYear()} Nitish Sharma</span>
+    <span>
+      Built with <a href="https://ottocode.io" target="_blank" rel="noreferrer noopener">otto</a> &amp; Astro
+    </span>
+  </footer>
+</div>

@@ -1,0 +1,55 @@
+---
+/**
+ * What happens after a push to main, following the post's deploy.yml and package.json scripts.
+ */
+import Arrow from "../Arrow.astro";
+import Box from "../Box.astro";
+import Figure from "../Figure.astro";
+
+const chevron = "M6 3l5 5-5 5";
+---
+
+<Figure
+  caption="A push to main runs the workflow's deploy job: it checks out the code, configures AWS credentials from the repository secrets, installs dependencies, writes .env from the ENV secret and runs npm run deploy, which generates Prisma Client, compiles TypeScript and deploys with the Serverless Framework."
+>
+  <div class="bf-flow">
+    <Box title="git push" detail="branch: main" />
+    <Arrow />
+    <div class="bf-steps-group">
+      <p class="bf-steps-group-head"><b>GitHub Actions: job deploy</b><span>runs-on: ubuntu-latest</span></p>
+      <div class="bf-steps" role="list">
+        <div class="bf-step" role="listitem" style="--i:0">
+          <span class="bf-step-n" aria-hidden="true">1</span>
+          <span class="bf-step-body"><b>Checkout code</b><span class="bf-mono">actions/checkout@v2</span></span>
+        </div>
+        <div class="bf-step" role="listitem" style="--i:1">
+          <span class="bf-step-n" aria-hidden="true">2</span>
+          <span class="bf-step-body"><b>Configure AWS credentials</b><span>from the secrets <span class="bf-mono">AWS_ACCESS_KEY_ID</span> and <span class="bf-mono">AWS_SECRET_ACCESS_KEY</span>, region <span class="bf-mono">ap-south-1</span></span></span>
+        </div>
+        <div class="bf-step" role="listitem" style="--i:2">
+          <span class="bf-step-n" aria-hidden="true">3</span>
+          <span class="bf-step-body"><b>Install dependencies</b><span class="bf-mono">npm install</span></span>
+        </div>
+        <div class="bf-step" role="listitem" style="--i:3">
+          <span class="bf-step-n" aria-hidden="true">4</span>
+          <span class="bf-step-body"><b>Write <span class="bf-mono">.env</span></b><span>from the <span class="bf-mono">ENV</span> secret, then <span class="bf-mono">source .env</span></span></span>
+        </div>
+        <div class="bf-step" role="listitem" style="--i:4">
+          <span class="bf-step-n" aria-hidden="true">5</span>
+          <span class="bf-step-body">
+            <b><span class="bf-mono">npm run deploy</span></b>
+            <span class="bf-cmds">
+              <span class="bf-chip">prisma generate</span>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d={chevron} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              <span class="bf-chip">tsc</span>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d={chevron} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              <span class="bf-chip">serverless deploy</span>
+            </span>
+          </span>
+        </div>
+      </div>
+    </div>
+    <Arrow />
+    <Box title="AWS" tone="tint"><span class="bf-box-text">The <span class="bf-mono">graphql</span> Lambda function and its HTTP API, from <span class="bf-mono">serverless.yml</span></span></Box>
+  </div>
+</Figure>

@@ -1,0 +1,53 @@
+---
+/**
+ * The post's Register screen twice: as a template (the components in place, no data) and as a
+ * page (the same template given its title, copy and the phone number being typed).
+ */
+import Figure from "../Figure.astro";
+
+const back = "M10 3 5 8l5 5";
+const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", ""];
+---
+
+<Figure
+  caption="The registration screen from this post, as a template and as a page. The template is the arrangement of components with nothing to show; the page is the same template given its data: the header title, the copy and the phone number as it is typed."
+>
+  <div class="bf-tp">
+    <div class="bf-tp-col">
+      <p class="bf-tp-head">Template<span>structure, no data</span></p>
+      <div class="bf-phone">
+        <span class="bf-slot">BasicHeader</span>
+        <span class="bf-slot bf-slot--text">Text</span>
+        <span class="bf-slot bf-slot--input">PhoneInput</span>
+        <span class="bf-slot bf-slot--btn">PrimeBtn</span>
+        <span class="bf-slot bf-slot--keys">Keypad</span>
+      </div>
+    </div>
+
+    <div class="bf-tp-mid">
+      <svg viewBox="0 0 54 14" preserveAspectRatio="none" aria-hidden="true"><path d="M1 7h50m-6-5 6 5-6 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path></svg>
+      <span>+ data</span>
+    </div>
+
+    <div class="bf-tp-col">
+      <p class="bf-tp-head">Page<span>the template with data</span></p>
+      <div class="bf-phone bf-phone--page">
+        <div class="bf-ph-header">
+          <span class="bf-ui-round" aria-hidden="true"><svg viewBox="0 0 16 16"><path d={back} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+          <span class="bf-ph-title">get started</span>
+          <span class="bf-ui-round" style="opacity:0" aria-hidden="true"></span>
+        </div>
+        <span class="bf-ph-info">please enter your phone number to continue</span>
+        <span class="bf-ph-input">9876543210</span>
+        <span class="bf-ph-btn"><span>Continue</span></span>
+        <span class="bf-ph-keys" aria-hidden="true">{keys.map((k) => <span>{k}</span>)}</span>
+      </div>
+    </div>
+  </div>
+
+  <p class="bf-tp-legend">
+    <span class="bf-chip"><b>organism</b> BasicHeader</span>
+    <span class="bf-chip"><b>molecules</b> PhoneInput · PrimeBtn · Keypad</span>
+    <span class="bf-chip"><b>atom</b> Text</span>
+  </p>
+</Figure>

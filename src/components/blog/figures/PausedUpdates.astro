@@ -1,0 +1,40 @@
+---
+/**
+ * The memory-management idea: state updates run while the app is active, pause when AppState
+ * reports background (or inactive on iOS) and resume when the user comes back.
+ */
+import Figure from "../Figure.astro";
+
+const ticks = [0, 1, 2, 3, 4, 5];
+---
+
+<Figure
+  caption="Using AppState to limit state updates: they run while the app is active, pause when it goes to the background (or inactive on iOS), and resume when the user returns to the app."
+>
+  <div class="bf-tl">
+    <span class="bf-tl-label">AppState</span>
+    <div class="bf-tl-track">
+      <span class="bf-tl-seg bf-tl-seg--on">active</span>
+      <span class="bf-tl-seg bf-tl-seg--off">background</span>
+      <span class="bf-tl-seg bf-tl-seg--on">active</span>
+      <span class="bf-tl-head" aria-hidden="true"></span>
+    </div>
+
+    <span class="bf-tl-label">State updates <span class="bf-mono">setState</span></span>
+    <div class="bf-tl-track">
+      <span class="bf-tl-seg bf-tl-seg--ticks" ><span class="bf-sr">running</span>{ticks.map((k) => <i style={`--k:${k}`}></i>)}</span>
+      <span class="bf-tl-seg bf-tl-seg--paused">paused</span>
+      <span class="bf-tl-seg bf-tl-seg--ticks" ><span class="bf-sr">running</span>{ticks.map((k) => <i style={`--k:${k}`}></i>)}</span>
+      <span class="bf-tl-head" aria-hidden="true"></span>
+    </div>
+
+    <div class="bf-tl-marks" aria-hidden="true">
+      <span class="bf-tl-mark bf-tl-mark--a"><span>1</span></span>
+      <span class="bf-tl-mark bf-tl-mark--b"><span>2</span></span>
+    </div>
+    <div class="bf-tl-keys">
+      <p class="bf-tl-key"><span aria-hidden="true">1</span><span><span class="bf-mono">change</span> → <span class="bf-mono">background</span> <em>(or <span class="bf-mono">inactive</span> on iOS)</em>: pause the updates</span></p>
+      <p class="bf-tl-key"><span aria-hidden="true">2</span><span><span class="bf-mono">change</span> → <span class="bf-mono">active</span>: the user is back, resume</span></p>
+    </div>
+  </div>
+</Figure>

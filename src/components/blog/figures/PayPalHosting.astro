@@ -1,0 +1,29 @@
+---
+/**
+ * Where the payment page comes from: the React app is built, deployed to Firebase Hosting, and
+ * that URL is what the React Native app's WebView loads.
+ */
+import Arrow from "../Arrow.astro";
+import Box from "../Box.astro";
+import Figure from "../Figure.astro";
+---
+
+<Figure
+  caption="Where the payment page lives. The React app with the PayPal button is built and deployed to Firebase Hosting, and the React Native app loads that URL in a WebView."
+>
+  <div class="bf-flow">
+    <Box title="my-paypal-web" tag="React">
+      <span class="bf-box-text">The PayPal button. <span class="bf-mono">public/index.html</span> loads the PayPal JS SDK with your client ID.</span>
+    </Box>
+    <Arrow label="yarn build" mono />
+    <Box title="build/" tag="public directory" tone="raised">
+      <span class="bf-box-text">The static single-page app</span>
+    </Box>
+    <Arrow label="firebase deploy" mono />
+    <Box title="Firebase Hosting" detail="https://my-pay-web.web.app/" tone="tint" />
+    <Arrow label="loaded by" />
+    <Box title="myPayPalApp" tag="React Native">
+      <span class="bf-box-text">A <span class="bf-mono">Modal</span> with a <span class="bf-mono">WebView</span> whose <span class="bf-mono">source</span> is that URL</span>
+    </Box>
+  </div>
+</Figure>

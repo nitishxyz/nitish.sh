@@ -1,0 +1,58 @@
+---
+// The shell of the site's pages: head (SEO, OG card), tokens, the Allo preload. Pages under
+// /lab (the miniature sheet) are previews and not indexed.
+import type { ComponentProps } from "astro/types";
+import BaseHead from "../components/BaseHead.astro";
+import { SITE_TITLE } from "../consts";
+import { HOME_DESCRIPTION, livePath } from "./projects";
+import "./tokens.css";
+import "./view-switch.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** The page's path once it leaves /lab, when dropping "/lab" is not it (both homepages: "/"). */
+  canonical?: string;
+  /** Passed to BaseHead as they are (an article's type, dates, structured data, its OG card). */
+  head?: Partial<ComponentProps<typeof BaseHead>>;
+  /** The homepage: apply the visitor's remembered view before first paint (see Home.tsx). */
+  viewScript?: boolean;
+}
+const { title = `${SITE_TITLE} | Senior Software Engineer`, description = HOME_DESCRIPTION, head, viewScript } = Astro.props;
+
+// While a page lives under /lab it is a preview: not indexed, and its canonical URL is the place
+// it will move to. Moved out of /lab, the same page is indexed and canonical to itself.
+const preview = Astro.url.pathname.startsWith("/lab/");
+const canonical = Astro.props.canonical ?? livePath(Astro.url.pathname);
+---
+
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead
+      {...head}
+      title={title}
+      description={description}
+      canonical={canonical}
+      robots={preview ? "noindex, nofollow" : "index, follow, max-image-preview:large"}
+      themeColor="#faf7f2"
+      inter={false}
+    />
+    <link rel="preload" href="/fonts/AlloVariable-site.woff2" as="font" type="font/woff2" crossorigin />
+    {
+      viewScript && (
+        <script is:inline>
+          try {
+            if (localStorage.getItem("home-view") === "panels") document.documentElement.dataset.view = "panels";
+          } catch {}
+          // Never leave the page hidden if the app fails to start.
+          setTimeout(() => (document.documentElement.dataset.viewReady = ""), 2500);
+        </script>
+      )
+    }
+  </head>
+  <body class="lab">
+    <slot />
+  </body>
+</html>

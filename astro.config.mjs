@@ -1,48 +1,50 @@
 // @ts-check
-import * as fs from "node:fs";
 import cloudflare from "@astrojs/cloudflare";
 import mdx from "@astrojs/mdx";
+import react from "@astrojs/react";
 import opengraphImages from "astro-opengraph-images";
 import sitemap from "@astrojs/sitemap";
 import tailwind from "@astrojs/tailwind";
 import { defineConfig } from "astro/config";
-import { renderOpenGraphImage } from "./og-image-renderer.mjs";
+import { ogFonts, renderOpenGraphImage } from "./og/render.mjs";
 
 export default defineConfig({
   site: "https://nitish.sh",
   output: "static",
   adapter: cloudflare({
     configPath: process.env.SST_WRANGLER_PATH,
+    // Optimise images at build time (sharp) so pages are fully static.
+    imageService: "compile",
   }),
+  vite: {
+    plugins: [
+      {
+        // @astrojs/react's server entry is kept out of the dependency optimiser, and it imports
+        // picomatch (CommonJS) through @astrojs/internal-helpers. In `astro dev` the Cloudflare
+        // adapter runs pages in workerd, which has no `require`, so pre-bundle that one import.
+        name: "lab:react-server-deps",
+        configEnvironment(name) {
+          if (name !== "ssr" && name !== "prerender") return;
+          return {
+            optimizeDeps: {
+              include: ["@astrojs/react > @astrojs/internal-helpers > picomatch"],
+            },
+          };
+        },
+      },
+    ],
+  },
   integrations: [
     tailwind(),
+    react(),
     mdx(),
     sitemap({
-      customPages: ["https://nitish.sh/rss.xml", "https://nitish.sh/resume.pdf"],
+      // src/pages/lab: development pages (the miniature sheet), not for search.
+      filter: (page) => !page.includes("/lab/"),
+      customPages: ["https://nitish.sh/resume.pdf"],
     }),
     opengraphImages({
-      options: {
-        fonts: [
-          {
-            name: "Inter",
-            weight: 400,
-            style: "normal",
-            data: fs.readFileSync("node_modules/@fontsource/inter/files/inter-latin-400-normal.woff"),
-          },
-          {
-            name: "Inter",
-            weight: 500,
-            style: "normal",
-            data: fs.readFileSync("node_modules/@fontsource/inter/files/inter-latin-500-normal.woff"),
-          },
-          {
-            name: "Inter",
-            weight: 700,
-            style: "normal",
-            data: fs.readFileSync("node_modules/@fontsource/inter/files/inter-latin-700-normal.woff"),
-          },
-        ],
-      },
+      options: { width: 1200, height: 630, fonts: ogFonts },
       render: renderOpenGraphImage,
     }),
   ],

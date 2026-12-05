@@ -1,0 +1,558 @@
+/* The meet miniature. Every selector starts with .mini-meet; sizes in em (1em = 1/56 of the frame's width). */
+
+/* Meet's tokens (meet/site/src/styles/tokens.css): the stage is always dark. */
+.mini-meet {
+  --meet-stage: #0f0e0d;
+  --meet-stage-surface: #1a1816;
+  --meet-stage-raised: #262320;
+  --meet-stage-line: rgba(255, 255, 255, 0.08);
+  --meet-stage-text: #f5f1ea;
+  --meet-stage-muted: #a8a198;
+  --meet-danger: #ff5a4d;
+  --meet-ok: #4ade95;
+  --meet-on-light: #1a1400;
+  --meet-device: #1b1815;
+  --meet-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The stage and the phone overlapping its corner, as on meet.pager.chat */
+.mini-meet .meet-scene {
+  position: relative;
+  width: 50em;
+  height: 31.4em;
+}
+
+.mini-meet .meet-icon {
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+
+/* The call */
+
+.mini-meet .meet-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 43em;
+  height: 28.4em;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 0.6em;
+  padding: 0.7em;
+  border-radius: 1.7em;
+  background: var(--meet-stage);
+  box-shadow:
+    0 1.6em 4em rgba(60, 44, 20, 0.2),
+    0 0.3em 0.9em rgba(60, 44, 20, 0.1),
+    0 0 0 0.06em var(--meet-stage-line);
+  color: var(--meet-stage-text);
+}
+
+.mini-meet .meet-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  height: 1.8em;
+  padding: 0 0.4em;
+}
+
+/* The window's traffic lights */
+.mini-meet .meet-lights {
+  display: flex;
+  gap: 0.45em;
+  margin-right: 0.7em;
+}
+
+.mini-meet .meet-lights i {
+  width: 0.85em;
+  height: 0.85em;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+
+.mini-meet .meet-lights i:nth-child(2) {
+  background: #febc2e;
+}
+
+.mini-meet .meet-lights i:nth-child(3) {
+  background: #28c840;
+}
+
+.mini-meet .meet-room {
+  font-size: 1.5em;
+  font-weight: 650;
+  line-height: 1;
+}
+
+.mini-meet .meet-copy {
+  color: var(--meet-stage-muted);
+  font-size: 1.1em;
+}
+
+.mini-meet .meet-time {
+  margin-left: 0.2em;
+  color: var(--meet-stage-muted);
+  font-size: 1.5em;
+  line-height: 1;
+  font-feature-settings: "tnum";
+}
+
+.mini-meet .meet-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 0.55em;
+  min-height: 0;
+}
+
+.mini-meet .meet-grid.is-five {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+.mini-meet .meet-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 1.1em;
+  background: radial-gradient(circle at 50% 42%, var(--meet-stage-raised), var(--meet-stage-surface) 70%);
+}
+
+/* The speaker's ring: drawn over the tile so a layout animation scales it with the tile. */
+.mini-meet .meet-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 0.18em var(--meet-ok);
+  opacity: 0;
+  transition: opacity 220ms var(--meet-ease);
+  pointer-events: none;
+}
+
+.mini-meet .meet-tile.is-talking::after {
+  opacity: 1;
+}
+
+.mini-meet .meet-tile-face {
+  display: block;
+  width: 6em;
+  height: 6em;
+  margin-top: -1.6em; /* clear of the name */
+}
+
+.mini-meet .meet-tile-face .face,
+.mini-meet .meet-incoming-who .face,
+.mini-meet .meet-oncall-face .face,
+.mini-meet .meet-self .face {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mini-meet .meet-tile-name {
+  position: absolute;
+  left: 0.55em;
+  bottom: 0.55em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.15em 0.6em;
+  border-radius: 999em;
+  background: color-mix(in srgb, var(--meet-stage) 70%, transparent);
+  font-size: 1.5em;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.mini-meet .meet-level {
+  width: 0.45em;
+  height: 0.45em;
+  border-radius: 50%;
+  background: var(--meet-ok);
+  animation: meet-level 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes meet-level {
+  from {
+    transform: scale(0.7);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+}
+
+/* The control bar, as in the app: a dark pill of round buttons, a divider, and a red Leave */
+.mini-meet .meet-controls {
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.35em;
+  border-radius: 999em;
+  background: var(--meet-stage-surface);
+  box-shadow:
+    0 0.6em 2em rgba(0, 0, 0, 0.45),
+    inset 0 0 0 0.06em var(--meet-stage-line);
+  margin-right: 5.2em; /* centred on what the phone leaves visible */
+}
+
+.mini-meet .meet-ctl {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.4em;
+  height: 2.4em;
+  border-radius: 999em;
+  background: var(--meet-stage-raised);
+  color: var(--meet-stage-text);
+}
+
+.mini-meet .meet-ctl .meet-icon {
+  width: 1.05em;
+  height: 1.05em;
+}
+
+.mini-meet .meet-ctl-pair {
+  display: flex;
+  gap: 0.25em;
+  width: auto;
+  padding: 0 0.55em 0 0.7em;
+}
+
+.mini-meet .meet-caret {
+  display: flex;
+  padding-left: 0.3em;
+  border-left: 0.06em solid var(--meet-stage-line);
+  color: var(--meet-stage-muted);
+}
+
+.mini-meet .meet-caret .meet-icon {
+  width: 0.8em;
+  height: 0.8em;
+}
+
+.mini-meet .meet-ctl-amber {
+  background: rgba(242, 174, 28, 0.22);
+  color: #f2ae1c;
+}
+
+.mini-meet .meet-sep {
+  width: 0.06em;
+  height: 1.5em;
+  margin: 0 0.15em;
+  background: var(--meet-stage-line);
+}
+
+.mini-meet .meet-badge {
+  position: absolute;
+  top: -0.25em;
+  right: -0.2em;
+  display: grid;
+  place-items: center;
+  width: 1.05em;
+  height: 1.05em;
+  border-radius: 50%;
+  background: #f2ae1c;
+  color: var(--meet-on-light);
+  font-size: 1em;
+  font-weight: 750;
+  line-height: 1;
+  font-size: 0.75em;
+  width: 1.4em;
+  height: 1.4em;
+}
+
+.mini-meet .meet-leave {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  height: 1.78em;
+  padding: 0 0.8em 0 0.65em;
+  border-radius: 999em;
+  background: var(--meet-danger);
+  color: #fff;
+  font-size: 1.35em;
+  font-weight: 650;
+}
+
+.mini-meet .meet-leave .meet-icon {
+  width: 0.8em;
+  height: 0.8em;
+}
+
+.mini-meet .meet-down {
+  display: inline-flex;
+  transform: rotate(135deg);
+}
+
+/* Zoe's iPhone */
+
+.mini-meet .meet-phone {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 12.4em;
+  height: 26.4em;
+  padding: 0.38em;
+  border-radius: 2.3em;
+  background: var(--meet-device);
+  box-shadow:
+    0 1.6em 4em rgba(60, 44, 20, 0.22),
+    0 0.3em 0.9em rgba(60, 44, 20, 0.1),
+    0 0 0 0.06em rgba(27, 24, 21, 0.12);
+  transform: rotate(4deg);
+  transform-origin: 50% 100%;
+}
+
+.mini-meet .meet-island {
+  position: absolute;
+  top: 1em;
+  left: 50%;
+  z-index: 2;
+  width: 30%;
+  height: 1.15em;
+  border-radius: 999em;
+  background: var(--meet-stage);
+  transform: translateX(-50%);
+}
+
+.mini-meet .meet-screen {
+  position: relative;
+  height: 100%;
+  border-radius: 1.95em;
+  overflow: hidden;
+  background: var(--meet-stage-surface);
+  color: var(--meet-stage-text);
+}
+
+.mini-meet .meet-lock,
+.mini-meet .meet-incoming,
+.mini-meet .meet-oncall {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.mini-meet .meet-lock {
+  padding-top: 4.2em;
+  background: radial-gradient(circle at 50% 30%, var(--meet-stage-raised), var(--meet-stage-surface) 75%);
+}
+
+.mini-meet .meet-lock-time {
+  font-size: 4.2em;
+  font-weight: 700;
+  font-variation-settings: "ROND" 100;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.mini-meet .meet-lock-date {
+  margin-top: 0.4em;
+  color: var(--meet-stage-muted);
+  font-size: 1.5em;
+  font-weight: 600;
+}
+
+.mini-meet .meet-incoming {
+  padding: 3.6em 0.8em 1.7em;
+}
+
+.mini-meet .meet-incoming-kind {
+  color: var(--meet-stage-muted);
+  font-size: 1.5em;
+  font-weight: 600;
+}
+
+.mini-meet .meet-incoming-who {
+  position: relative;
+  display: block;
+  width: 6em;
+  height: 6em;
+  margin-top: 2em;
+}
+
+.mini-meet .meet-incoming-name {
+  margin-top: 0.5em;
+  font-size: 2.6em;
+  font-weight: 720;
+  font-variation-settings: "ROND" 100;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.mini-meet .meet-incoming-buttons {
+  display: flex;
+  gap: 2.2em;
+  margin-top: auto;
+}
+
+.mini-meet .meet-round {
+  display: grid;
+  place-items: center;
+  width: 3.2em;
+  height: 3.2em;
+  border-radius: 999em;
+}
+
+.mini-meet .meet-round .meet-icon {
+  width: 1.3em;
+  height: 1.3em;
+}
+
+.mini-meet .meet-round-danger {
+  background: var(--meet-danger);
+  color: var(--meet-stage-text);
+}
+
+.mini-meet .meet-round-ok {
+  background: var(--meet-ok);
+  color: var(--meet-on-light);
+}
+
+/* Rings behind the caller: CSS, so the frame pauses them with everything else */
+.mini-meet .meet-rings {
+  position: absolute;
+  inset: 0;
+}
+
+.mini-meet .meet-rings i {
+  position: absolute;
+  inset: 0;
+  border: 0.12em solid var(--meet-ok);
+  border-radius: 50%;
+  opacity: 0;
+  animation: meet-ring 2.4s ease-out infinite;
+}
+
+.mini-meet .meet-rings i:nth-child(2) {
+  animation-delay: 0.8s;
+}
+
+.mini-meet .meet-rings i:nth-child(3) {
+  animation-delay: 1.6s;
+}
+
+@keyframes meet-ring {
+  from {
+    transform: scale(0.8);
+    opacity: 0.5;
+  }
+  to {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+/* In the call, on the phone: Nana big, Zoe's own picture in the corner */
+.mini-meet .meet-oncall {
+  justify-content: center;
+  background: radial-gradient(circle at 50% 42%, var(--meet-stage-raised), var(--meet-stage-surface) 70%);
+}
+
+.mini-meet .meet-oncall-face {
+  display: block;
+  width: 7.4em;
+  height: 7.4em;
+  margin-top: -1.6em;
+}
+
+.mini-meet .meet-self {
+  position: absolute;
+  right: 0.7em;
+  top: 6em;
+  display: grid;
+  place-items: center;
+  width: 3.6em;
+  height: 4.8em;
+  padding: 0.5em;
+  border-radius: 0.9em;
+  background: var(--meet-stage);
+  box-shadow: 0 0 0 0.06em var(--meet-stage-line);
+}
+
+.mini-meet .meet-oncall-end {
+  position: absolute;
+  bottom: 1.7em;
+  left: 50%;
+  margin-left: -1.6em;
+}
+
+/* The phone's status bar: time (not on the lock screen, which shows it large), signal, battery */
+.mini-meet .meet-status {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 3em;
+  padding: 0.2em 1.35em 0 1.6em;
+  pointer-events: none;
+}
+
+.mini-meet .meet-status-time {
+  font-size: 1.3em;
+  font-weight: 650;
+  line-height: 1;
+}
+
+.mini-meet .meet-status-sys {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+}
+
+.mini-meet .meet-status-sys svg {
+  display: block;
+  width: 1.1em;
+  height: 0.75em;
+  fill: var(--meet-stage-text);
+}
+
+.mini-meet .meet-status-battery {
+  display: block;
+  width: 1.65em;
+  height: 0.8em;
+  border-radius: 0.25em;
+  background: #34c759;
+}
+
+/* In the call on the phone: the app's top bar, a "Call" pill with a lock and the time */
+.mini-meet .meet-oncall-bar {
+  position: absolute;
+  left: 0.7em;
+  top: 3.3em;
+  display: flex;
+  gap: 0.35em;
+}
+
+.mini-meet .meet-oncall-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  height: 1.7em;
+  padding: 0 0.65em;
+  border-radius: 999em;
+  background: var(--meet-stage-raised);
+  font-size: 1.2em;
+  font-weight: 650;
+  font-feature-settings: "tnum";
+}
+
+.mini-meet .meet-oncall-pill svg {
+  width: 0.8em;
+  height: 0.8em;
+  fill: var(--meet-ok);
+  stroke: var(--meet-ok);
+  stroke-width: 2.4;
+}

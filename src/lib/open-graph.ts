@@ -1,3 +1,12 @@
+/** What the OG image renderer (og/render.mjs) needs to know about a page beyond its title. */
+export interface OgCard {
+  kind: "home" | "blog" | "post";
+  /** A post's colours: block, text on it, accent. */
+  tint?: { block: string; on: string; accent: string };
+  /** A post's small line, e.g. "Feb 7, 2024 · 7 min read". */
+  meta?: string;
+}
+
 export function getOpenGraphImagePath({
   url,
   site,

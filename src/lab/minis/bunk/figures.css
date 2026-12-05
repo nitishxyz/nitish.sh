@@ -1,0 +1,33 @@
+/* From bunk.host's source: bunk-site/src/figures.css (commit 1750577): its first block, the live figure
+   states Fig 1 uses, scoped under .mini-bunk (the .iso-stage focus/cursor rules are left out: the
+   miniature is not interactive). */
+/* Live figure states (src/live/*). */
+.mini-bunk [data-guest][data-gone]{
+  display: none;
+}
+.mini-bunk .g-glow circle{
+  fill: var(--anatomy-lit) !important;
+  opacity: 0 !important;
+  transition: opacity 0.4s;
+}
+.mini-bunk [data-guest][data-on] .g-glow circle{
+  opacity: 1 !important;
+}
+.mini-bunk [data-guest][data-booting] .g-glow circle{
+  animation: mini-bunk-g-blink 0.9s steps(1, end) infinite;
+}
+@keyframes mini-bunk-g-blink{
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+@media (prefers-reduced-motion: reduce){
+  .mini-bunk [data-guest][data-booting] .g-glow circle{
+    animation: none;
+    opacity: 0.6 !important;
+  }
+}

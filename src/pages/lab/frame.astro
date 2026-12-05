@@ -1,0 +1,21 @@
+---
+// A lab page inside a frame of a given width, for checking narrow layouts:
+// /lab/frame?src=/&w=390&h=844
+import LabLayout from "../../lab/LabLayout.astro";
+---
+
+<LabLayout title="Frame">
+  <div id="frame-host" style="display:grid;place-items:start center;padding:16px;background:#ddd;min-height:100vh;box-sizing:border-box"></div>
+  <script is:inline>
+    const q = new URLSearchParams(location.search);
+    const src = q.get("src") || "/";
+    const f = document.createElement("iframe");
+    f.src = src.startsWith("/") ? src : "/";
+    f.width = String(Number(q.get("w")) || 390);
+    f.height = String(Number(q.get("h")) || 844);
+    // fit=1 shrinks the frame to the window (the page inside still lays out at w × h).
+    const fit = q.get("fit") ? Math.min(1, (innerWidth - 32) / Number(f.width), (innerHeight - 32) / Number(f.height)) : 1;
+    f.style.cssText = `border:0;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.2);zoom:${fit}`;
+    document.getElementById("frame-host").append(f);
+  </script>
+</LabLayout>

@@ -1,24 +1,187 @@
 ---
-import { type CollectionEntry, getCollection, render } from "astro:content";
-import BlogPost from "../../layouts/BlogPost.astro";
+// A post in the new look: a header in the post's own pastel, the text, what to read next.
+import { render } from "astro:content";
+import { SITE_TITLE } from "../../consts";
+import Chrome from "../../lab/blog/Chrome.astro";
+import { Face } from "../../lab/Face";
+import LabLayout from "../../lab/LabLayout.astro";
+import { allPosts } from "../../lab/posts";
+import { postData } from "../../lab/seo";
+import { BLOG_BASE, type PostLink } from "../../lab/projects";
+import { PostCard } from "../../lab/sections/sections";
+import { getOpenGraphImagePath } from "../../lib/open-graph";
 
 export async function getStaticPaths() {
-  const posts = await getCollection("blog");
-  return posts.map((post) => ({
-    params: { slug: post.id },
-    props: post,
+  const posts = await allPosts();
+  return posts.map(({ entry, link }, i) => ({
+    params: { slug: entry.id },
+    // Up next: the two posts after this one (older), wrapping round to the newest.
+    props: { entry, link, next: [1, 2].map((n) => posts[(i + n) % posts.length]!.link).filter((p) => p.id !== entry.id) },
   }));
 }
-type Props = CollectionEntry<"blog">;
 
-const post = Astro.props;
-const { Content, headings } = await render(post);
+const { entry, link, next } = Astro.props as Awaited<ReturnType<typeof getStaticPaths>>[number]["props"] & { next: PostLink[] };
+const { title, description, pubDate, updatedDate, heroImage } = entry.data;
+const { Content, headings } = await render(entry);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const showToc = toc.length > 2;
 
-const wordsPerMinute = 200;
-const wordCount = post.body?.split(/\s+/).length || 0;
-const readingTime = Math.max(1, Math.ceil(wordCount / wordsPerMinute));
+const longDate = (d: Date) => d.toLocaleDateString("en-us", { year: "numeric", month: "short", day: "numeric" });
+const path = `/blog/${entry.id}/`;
+const image = heroImage
+  ? new URL(heroImage.src, Astro.site).toString()
+  : getOpenGraphImagePath({ url: new URL(path, Astro.site), site: Astro.site });
+const structuredData = postData({
+  title,
+  description,
+  path,
+  image,
+  published: pubDate,
+  modified: updatedDate ?? pubDate,
+  words: entry.body?.split(/\s+/).length ?? 0,
+});
+const ogCard = { kind: "post" as const, tint: link.tint, meta: `${longDate(pubDate)} · ${link.minutes} min read` };
+const tint = `--tint:${link.tint.block};--tint-on:${link.tint.on};--tint-accent:${link.tint.accent}`;
 ---
 
-<BlogPost {...post.data} readingTime={readingTime} headings={headings}>
-  <Content />
-</BlogPost>
+<LabLayout
+  title={`${title} | ${SITE_TITLE}`}
+  description={description}
+  head={{ type: "article", socialTitle: title, publishedTime: pubDate, modifiedTime: updatedDate ?? pubDate, structuredData, ogCard }}
+>
+  <div id="b-progress" class="b-progress" style={tint} aria-hidden="true"></div>
+  <Chrome from="blog_post">
+    <main class="b-wrap" style={tint}>
+      <article>
+        <header class="b-post-head">
+          <a class="b-back" href={BLOG_BASE}>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            Writing
+          </a>
+          <h1 class="b-post-title">{title}</h1>
+          {description && <p class="b-post-desc">{description}</p>}
+          <p class="b-post-meta">
+            <time datetime={pubDate.toISOString()}>{longDate(pubDate)}</time>
+            <span>{link.minutes} min read</span>
+            {updatedDate && <span>Updated <time datetime={updatedDate.toISOString()}>{longDate(updatedDate)}</time></span>}
+          </p>
+        </header>
+
+        <div class:list={["b-body", { "b-body--toc": showToc }]}>
+          <div class="b-prose">
+            <Content />
+          </div>
+          {
+            showToc && (
+              <aside class="b-toc">
+                <nav aria-label="On this page">
+                  <p class="b-toc-title">On this page</p>
+                  <ul>
+                    {toc.map((h) => (
+                      <li>
+                        <a
+                          href={`#${h.slug}`}
+                          class:list={{ "b-toc-sub": h.depth === 3 }}
+                          data-toc-link
+                          data-s-event="Table of contents click"
+                          data-s-event-props={`heading=${h.slug}`}
+                        >
+                          {h.text}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              </aside>
+            )
+          }
+        </div>
+
+        <footer class="b-end">
+          <div class="b-author">
+            <Face name="Nitish" className="b-author-face" />
+            <p>
+              <b>Nitish Sharma</b>
+              <span>Senior software engineer</span>
+            </p>
+          </div>
+          <div class="b-share">
+            <span>Share</span>
+            <button type="button" id="share-twitter" aria-label="Share on X" data-s-event="Share click" data-s-event-props="platform=twitter">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>
+            </button>
+            <button type="button" id="share-linkedin" aria-label="Share on LinkedIn" data-s-event="Share click" data-s-event-props="platform=linkedin">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452z"></path></svg>
+            </button>
+            <button type="button" id="copy-link" data-s-event="Share click" data-s-event-props="platform=copy_link">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
+              <span id="copy-link-label">Copy link</span>
+            </button>
+          </div>
+        </footer>
+      </article>
+
+      {
+        next.length > 0 && (
+          <section class="b-next" aria-labelledby="b-next-title">
+            <h2 id="b-next-title" class="b-next-title">Keep reading</h2>
+            <ul class="s-posts b-next-list">
+              {next.map((p) => (
+                <li>
+                  <PostCard post={p} source="blog_post" />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </main>
+  </Chrome>
+
+  <script>
+    const bar = document.getElementById("b-progress");
+    if (bar) {
+      const update = () => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        bar.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
+      };
+      window.addEventListener("scroll", update, { passive: true });
+      window.addEventListener("resize", update);
+      update();
+    }
+
+    // Mark the section being read in the table of contents.
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]"));
+    if (links.length > 0) {
+      const heads = Array.from(document.querySelectorAll<HTMLElement>(".b-prose h2, .b-prose h3"));
+      const mark = () => {
+        const line = window.scrollY + window.innerHeight * 0.25;
+        let current = heads[0]?.id;
+        for (const h of heads) {
+          if (h.getBoundingClientRect().top + window.scrollY <= line) current = h.id;
+          else break;
+        }
+        for (const a of links) a.toggleAttribute("data-current", a.hash === `#${current}`);
+      };
+      window.addEventListener("scroll", mark, { passive: true });
+      window.addEventListener("resize", mark);
+      mark();
+    }
+
+    const url = encodeURIComponent(location.href);
+    const text = encodeURIComponent(document.title);
+    document.getElementById("share-twitter")?.addEventListener("click", () => {
+      window.open(`https://twitter.com/intent/tweet?url=${url}&text=${text}`, "_blank", "width=550,height=420");
+    });
+    document.getElementById("share-linkedin")?.addEventListener("click", () => {
+      window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${url}`, "_blank", "width=550,height=420");
+    });
+    const label = document.getElementById("copy-link-label");
+    document.getElementById("copy-link")?.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(location.href);
+      if (!label) return;
+      label.textContent = "Copied";
+      setTimeout(() => (label.textContent = "Copy link"), 2000);
+    });
+  </script>
+</LabLayout>

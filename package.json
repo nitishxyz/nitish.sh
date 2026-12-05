@@ -13,15 +13,26 @@
   "dependencies": {
     "@astrojs/cloudflare": "13.1.10",
     "@astrojs/mdx": "5.0.6",
-    "@astrojs/rss": "^4.0.14",
+    "@astrojs/react": "6.0.6",
+    "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "3.7.2",
     "@astrojs/tailwind": "^6.0.2",
+    "@blobatar/react": "^2.7.0",
     "@fontsource/inter": "^5.2.8",
     "astro": "6.1.9",
     "astro-opengraph-images": "^1.14.3",
-    "react": "^19.2.4",
+    "blobatar": "^2.7.0",
+    "motion": "^15.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "sharp": "^0.34.3",
     "sst": "4.12.2",
-    "tailwindcss": "3"
+    "tailwindcss": "3",
+    "three": "^0.186.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0"
   }
 }

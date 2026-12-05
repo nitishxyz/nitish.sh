@@ -1,0 +1,45 @@
+/*
+ * The view switch: two icons, fixed at the bottom right, on both homepages. Dark on any page
+ * colour (paper, the pastels, Tides' night), with a hairline so it stands off dark ones.
+ */
+.view-switch {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 1000;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(27, 24, 21, 0.9);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 10px 30px rgba(0, 0, 0, 0.22);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+body.lab .view-switch button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  height: 32px;
+  border-radius: 999px;
+  color: #a8a198;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease;
+}
+body.lab .view-switch button:hover { color: #f5f1ea; }
+body.lab .view-switch button[aria-pressed="true"] {
+  background: #f5f1ea;
+  color: #1b1815;
+}
+body.lab .view-switch button:focus-visible { outline: 2px solid #f5f1ea; outline-offset: 2px; }
+.view-switch svg { width: 16px; height: 16px; display: block; }
+
+/* A visitor who chose panels: keep the server-rendered grid out of sight until panels replace it. */
+html[data-view="panels"]:not([data-view-ready]) body.lab { visibility: hidden; }

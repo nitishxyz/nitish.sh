@@ -1,0 +1,108 @@
+---
+/**
+ * Atomic Design, the five levels, each drawn with a piece the post itself builds:
+ * atoms (Text, Input, Button, LoaderGrad) → molecules (the password input group, PrimeBtn)
+ * → an organism (BasicHeader) → a template (no data) → a page (the template with data).
+ */
+import Figure from "../Figure.astro";
+
+const back = "M10 3 5 8l5 5";
+---
+
+<Figure
+  caption="The five levels, each with a piece from this post. Atoms combine into molecules, molecules into an organism such as the header, organisms are arranged into a template, and a template filled with data is a page."
+>
+  <div class="bf-ladder-list" role="list">
+    <div class="bf-rung" role="listitem" style="--i:0">
+      <span class="bf-rung-n" aria-hidden="true">1</span>
+      <div class="bf-rung-meta">
+        <span class="bf-rung-name">Atoms</span>
+        <span class="bf-rung-desc">Building blocks that can't be broken down further</span>
+      </div>
+      <div class="bf-rung-art">
+        <span class="bf-spec"><span class="bf-ui-text" aria-hidden="true">Aa</span><span class="bf-spec-name">Text</span></span>
+        <span class="bf-spec"><span class="bf-ui-input" aria-hidden="true"></span><span class="bf-spec-name">Input</span></span>
+        <span class="bf-spec"><span class="bf-ui-btn" aria-hidden="true"></span><span class="bf-spec-name">Button</span></span>
+        <span class="bf-spec"><span class="bf-ui-spinner" aria-hidden="true"></span><span class="bf-spec-name">LoaderGrad</span></span>
+      </div>
+    </div>
+
+    <div class="bf-rung" role="listitem" style="--i:1">
+      <span class="bf-rung-n" aria-hidden="true">2</span>
+      <div class="bf-rung-meta">
+        <span class="bf-rung-name">Molecules</span>
+        <span class="bf-rung-desc">Atoms grouped into one component</span>
+      </div>
+      <div class="bf-rung-art">
+        <span class="bf-spec">
+          <span class="bf-ui-pass" aria-hidden="true">
+            <span class="bf-ui-input"><span class="bf-ui-dots"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
+            <span class="bf-ui-eye">
+              <svg viewBox="0 0 20 20"><path d="M1.8 10S5 4.5 10 4.5 18.2 10 18.2 10 15 15.5 10 15.5 1.8 10 1.8 10Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path><circle cx="10" cy="10" r="2.6" fill="currentColor"></circle></svg>
+            </span>
+          </span>
+          <span class="bf-spec-name"><b>Password input</b>: View + Input + Button</span>
+        </span>
+        <span class="bf-spec">
+          <span class="bf-mini-pair" aria-hidden="true">
+            <span class="bf-ui-prime"><span><span class="bf-ui-prime-txt">Continue</span></span></span>
+            <span class="bf-ui-prime"><span><span class="bf-ui-spinner"></span></span></span>
+          </span>
+          <span class="bf-spec-name"><b>PrimeBtn</b>: Pressable + LinearGradient + TextGrad, or LoaderGrad while loading</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="bf-rung" role="listitem" style="--i:2">
+      <span class="bf-rung-n" aria-hidden="true">3</span>
+      <div class="bf-rung-meta">
+        <span class="bf-rung-name">Organisms</span>
+        <span class="bf-rung-desc">Molecules joined into a part of the interface</span>
+      </div>
+      <div class="bf-rung-art">
+        <span class="bf-spec" style="flex:1">
+          <span class="bf-ui-header" aria-hidden="true">
+            <span class="bf-ui-round"><svg viewBox="0 0 16 16"><path d={back} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+            <span class="bf-ui-header-title">title</span>
+            <span class="bf-ui-round bf-ui-round--hidden"></span>
+          </span>
+          <span class="bf-spec-name"><b>BasicHeader</b>: RoundBtn + Text + a hidden RoundBtn</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="bf-rung" role="listitem" style="--i:3">
+      <span class="bf-rung-n" aria-hidden="true">4</span>
+      <div class="bf-rung-meta">
+        <span class="bf-rung-name">Templates</span>
+        <span class="bf-rung-desc">The content structure, with no data of its own</span>
+      </div>
+      <div class="bf-rung-art">
+        <span class="bf-spec">
+          <span class="bf-mini" aria-hidden="true">
+            <i class="bf-mini-h"></i><i></i><i style="width:70%"></i><i class="bf-mini-f"></i><i class="bf-mini-b"></i>
+            <span class="bf-mini-keys"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          </span>
+          <span class="bf-spec-name">Organisms arranged, slots empty</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="bf-rung" role="listitem" style="--i:4">
+      <span class="bf-rung-n" aria-hidden="true">5</span>
+      <div class="bf-rung-meta">
+        <span class="bf-rung-name">Pages</span>
+        <span class="bf-rung-desc">Instances of a template, with real data</span>
+      </div>
+      <div class="bf-rung-art">
+        <span class="bf-spec">
+          <span class="bf-mini bf-mini--page" aria-hidden="true">
+            <i class="bf-mini-h"></i><i></i><i style="width:70%"></i><i class="bf-mini-f"></i><i class="bf-mini-b"></i>
+            <span class="bf-mini-keys"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          </span>
+          <span class="bf-spec-name">Template + data: the Register screen</span>
+        </span>
+      </div>
+    </div>
+  </div>
+</Figure>

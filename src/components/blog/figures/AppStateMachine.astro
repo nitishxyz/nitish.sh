@@ -1,0 +1,38 @@
+---
+/**
+ * The values AppState reports and how an app moves between them, as the post describes:
+ * active and background on both platforms, plus inactive on iOS (switching apps, Notification
+ * Center, an incoming call). Every change reaches the `change` listener.
+ */
+import Arrow from "../Arrow.astro";
+import Box from "../Box.astro";
+import Figure from "../Figure.astro";
+---
+
+<Figure
+  caption="The states AppState reports. Android and iOS both move between active and background; iOS also passes through inactive while the user switches apps, opens the Notification Center or takes a call. In the chat example, active means online and background means offline."
+>
+  <div class="bf-sm">
+    <div class="bf-sm-nodes">
+      <Box title={'"active"'} class="bf-sm-node" style="--d:0s">
+        <span class="bf-box-text">Running, in the foreground</span>
+        <span class="bf-chip bf-chip--ok"><span class="bf-dot"></span>online</span>
+      </Box>
+      <Arrow class="bf-sm-link" back />
+      <Box title={'"inactive"'} tag="iOS only" class="bf-sm-node bf-sm-node--ios" style="--d:4s">
+        <span class="bf-box-text">Switching between apps, Notification Center open, incoming call</span>
+      </Box>
+      <Arrow class="bf-sm-link" back />
+      <Box title={'"background"'} class="bf-sm-node" style="--d:8s">
+        <span class="bf-box-text">Running, but the user is on another app or the home screen</span>
+        <span class="bf-chip bf-chip--off"><span class="bf-dot"></span>offline</span>
+      </Box>
+    </div>
+    <div class="bf-sm-bypass">
+      <span class="bf-sm-bypass-label">Android and iOS: active ⇄ background</span>
+    </div>
+    <p class="bf-sm-note">
+      Each move fires the <span class="bf-mono">change</span> listener with <span class="bf-mono">nextAppState</span>.
+    </p>
+  </div>
+</Figure>

@@ -1,0 +1,65 @@
+---
+/**
+ * The post's distinction between Neon's two connection strings: a direct connection is opened
+ * for every request (and is what migrations need); a pooled connection is cached and reused by
+ * many queries (and is what the app should query through).
+ */
+import Figure from "../Figure.astro";
+
+const db = "M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3v12c0 1.7-3.6 3-8 3s-8-1.3-8-3Zm0 0c0 1.7 3.6 3 8 3s8-1.3 8-3M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3";
+---
+
+<Figure
+  caption="Direct and pooled connections to Neon. A direct connection is opened for each request; a pooled connection is cached and reused by many queries. Migrations go through the direct one, queries through the pooled one."
+>
+  <div class="bf-dp">
+    <section class="bf-dp-panel" aria-label="Direct connection">
+      <p class="bf-dp-title"><b>Direct</b><span class="bf-mono">DIRECT_DATABASE_URL</span></p>
+      <div class="bf-dp-diagram">
+        <div class="bf-dp-reqs">
+          <span class="bf-dp-req">request</span>
+          <span class="bf-dp-req">request</span>
+          <span class="bf-dp-req">request</span>
+        </div>
+        <svg class="bf-dp-wires" viewBox="0 0 100 132" preserveAspectRatio="none" aria-hidden="true">
+          <path class="bf-dp-open" style="--k:0" d="M2 30 C 50 30, 50 48, 98 48"></path>
+          <path class="bf-dp-open" style="--k:1" d="M2 66 L 98 66"></path>
+          <path class="bf-dp-open" style="--k:2" d="M2 102 C 50 102, 50 84, 98 84"></path>
+        </svg>
+        <div class="bf-dp-db">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={db} fill="none" stroke="currentColor" stroke-width="1.6"></path></svg>
+          <b>Postgres</b>
+        </div>
+      </div>
+      <p class="bf-dp-text">Opens a new connection with the database on every request.</p>
+      <p class="bf-dp-use"><span class="bf-chip">Pushing migrations</span></p>
+    </section>
+
+    <section class="bf-dp-panel bf-dp-panel--pooled" aria-label="Pooled connection">
+      <p class="bf-dp-title"><b>Pooled</b><span class="bf-mono">DATABASE_URL</span></p>
+      <div class="bf-dp-diagram bf-dp-diagram--pool">
+        <div class="bf-dp-reqs">
+          <span class="bf-dp-req">query</span>
+          <span class="bf-dp-req">query</span>
+          <span class="bf-dp-req">query</span>
+        </div>
+        <svg class="bf-dp-wires" viewBox="0 0 100 132" preserveAspectRatio="none" aria-hidden="true">
+          <path class="bf-dp-flow" d="M2 30 C 50 30, 50 58, 98 58"></path>
+          <path class="bf-dp-flow" d="M2 66 L 98 66"></path>
+          <path class="bf-dp-flow" d="M2 102 C 50 102, 50 74, 98 74"></path>
+        </svg>
+        <div class="bf-dp-pool"><i></i><i></i>pooler</div>
+        <svg class="bf-dp-wires" viewBox="0 0 100 132" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M2 58 L 98 58"></path>
+          <path d="M2 74 L 98 74"></path>
+        </svg>
+        <div class="bf-dp-db">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={db} fill="none" stroke="currentColor" stroke-width="1.6"></path></svg>
+          <b>Postgres</b>
+        </div>
+      </div>
+      <p class="bf-dp-text">Caches the connection so it can be reused by multiple queries.</p>
+      <p class="bf-dp-use"><span class="bf-chip">Queries and other requests</span></p>
+    </section>
+  </div>
+</Figure>

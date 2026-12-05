@@ -1,0 +1,4 @@
+/* One desktop window, centred, with air around it. */
+.desk { --w: 49em; }
+/* Silo's screenshots include its own window: match its corner. */
+.desk-silo { --w: 50em; border-radius: 1.25em; }

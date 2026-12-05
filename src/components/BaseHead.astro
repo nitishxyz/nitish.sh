@@ -1,35 +1,52 @@
 ---
 import "../styles/global.css";
 import { SITE_TITLE } from "../consts";
-import { getOpenGraphImagePath } from "../lib/open-graph";
+import { getOpenGraphImagePath, type OgCard } from "../lib/open-graph";
 
 type StructuredData = Record<string, unknown> | Array<Record<string, unknown>>;
 
 interface Props {
+  /** The page's <title>. */
   title: string;
   description: string;
+  /** The title on a shared card, when it should differ from <title> (a post's bare title). */
+  socialTitle?: string;
+  /** The canonical path, when it is not this page's own (a second view of the same content). */
+  canonical?: string;
   image?: string;
+  imageAlt?: string;
   type?: "website" | "article";
   author?: string;
   robots?: string;
   publishedTime?: Date;
   modifiedTime?: Date;
   structuredData?: StructuredData;
+  /** The browser chrome's colour: the page's background at the top. */
+  themeColor?: string;
+  /** Load Inter from Google Fonts (the dark blog's text face). Pages with their own fonts pass false. */
+  inter?: boolean;
+  ogCard?: OgCard;
 }
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const generatedImage = getOpenGraphImagePath({ url: Astro.url, site: Astro.site });
 const {
   title,
   description,
-  image = generatedImage,
+  socialTitle = Astro.props.title,
+  canonical,
   type = "website",
   author = "Nitish Sharma",
   robots = "index, follow",
   publishedTime,
   modifiedTime,
   structuredData,
+  themeColor = "#0a0a0b",
+  inter = true,
+  ogCard,
 } = Astro.props;
+const canonicalURL = new URL(canonical ?? Astro.url.pathname, Astro.site);
+// The image is generated for this page's own path at build time (astro-opengraph-images).
+const image = Astro.props.image ?? getOpenGraphImagePath({ url: Astro.url, site: Astro.site });
+const imageAlt = Astro.props.imageAlt ?? `${socialTitle}, on nitish.sh`;
 const imageURL = new URL(image, Astro.site ?? Astro.url).toString();
 const structuredDataJson = structuredData
   ? JSON.stringify(structuredData).replace(/</g, "\\u003c")
@@ -50,28 +67,38 @@ const structuredDataJson = structuredData
 
 <script defer src="https://assets.onedollarstats.com/stonks.js"></script>
 
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link
-  href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300..800;1,14..32,300..800&display=swap"
-  rel="stylesheet"
-/>
+{
+  inter && (
+    <>
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+      <link
+        href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300..800;1,14..32,300..800&display=swap"
+        rel="stylesheet"
+      />
+    </>
+  )
+}
 
 <link rel="canonical" href={canonicalURL} />
 
 <title>{title}</title>
-<meta name="title" content={title} />
 <meta name="description" content={description} />
 <meta name="robots" content={robots} />
 <meta name="author" content={author} />
-<meta name="theme-color" content="#0a0a0b" />
+<meta name="theme-color" content={themeColor} />
 
 <meta property="og:type" content={type} />
-<meta property="og:url" content={Astro.url.toString()} />
+<meta property="og:url" content={canonicalURL} />
 <meta property="og:site_name" content={SITE_TITLE} />
-<meta property="og:title" content={title} />
+<meta property="og:locale" content="en_US" />
+<meta property="og:title" content={socialTitle} />
 <meta property="og:description" content={description} />
 <meta property="og:image" content={imageURL} />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={imageAlt} />
 {type === "article" && publishedTime && (
   <meta property="article:published_time" content={publishedTime.toISOString()} />
 )}
@@ -80,13 +107,16 @@ const structuredDataJson = structuredData
 )}
 {type === "article" && <meta property="article:author" content={author} />}
 
-<meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={Astro.url.toString()} />
-<meta property="twitter:title" content={title} />
-<meta property="twitter:description" content={description} />
-<meta property="twitter:image" content={imageURL} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={socialTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageURL} />
+<meta name="twitter:image:alt" content={imageAlt} />
 <meta name="twitter:creator" content="@nitishxyz" />
 <meta name="twitter:site" content="@nitishxyz" />
+
+{/* Read by og/render.mjs when it draws this page's image; nothing else uses it. */}
+{ogCard && <meta name="og-card" content={JSON.stringify(ogCard)} />}
 
 {structuredDataJson && (
   <script type="application/ld+json" set:html={structuredDataJson}></script>

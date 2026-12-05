@@ -1,0 +1,710 @@
+/* Direction A. Every selector starts with .grid-home (or a class prefixed g- inside it). */
+
+.grid-home {
+  --wrap: 1200px;
+  --gutter: clamp(18px, 4vw, 40px);
+  --gap: clamp(12px, 1.6vw, 20px);
+  --bar-h: 68px;
+  overflow-x: clip;
+}
+.grid-home [id] { scroll-margin-top: calc(var(--bar-h) + 16px); }
+.grid-home .face { display: block; flex: none; }
+.grid-home .g-sr {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+/* Shared bits ------------------------------------------------------------ */
+
+.grid-home .g-arrow { width: 0.9em; height: 0.9em; flex: none; }
+
+/* A chip on a project's block: tinted with the block's own text colour, so it works on night too. */
+.grid-home .g-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--on, var(--ink)) 10%, transparent);
+  color: var(--on, var(--ink));
+  font-size: 14px;
+  font-weight: var(--w-label);
+  line-height: 1.25;
+}
+.grid-home .g-chip--status::before {
+  content: "";
+  width: 7px; height: 7px; border-radius: 50%; flex: none;
+  background: var(--accent, var(--ink));
+}
+.grid-home a.g-chip { transition: background-color var(--fast) var(--ease-out); }
+.grid-home a.g-chip:hover { background: color-mix(in srgb, var(--on, var(--ink)) 18%, transparent); }
+.grid-home .g-chip--paper { background: var(--raised); }
+.grid-home .g-chip--paper:hover { background: var(--hover); }
+
+/* The project's own link: a pill in its accent. */
+.grid-home .g-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: var(--w-label);
+  line-height: 1.2;
+  transition: transform var(--fast) var(--ease-out), filter var(--fast) var(--ease-out);
+}
+.grid-home .g-go:hover { transform: translateY(-2px); filter: saturate(1.1) brightness(1.04); }
+.grid-home .g-go--quiet {
+  background: color-mix(in srgb, var(--on) 10%, transparent);
+  color: var(--on);
+}
+.grid-home .g-stage :focus-visible,
+.grid-home .g-sheet :focus-visible { outline-color: var(--on); }
+
+.grid-home .g-inline {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+}
+.grid-home .g-inline:hover { text-decoration-color: currentColor; }
+
+/* Hero entrance: CSS, so it also runs (and ends visible) without JavaScript. */
+@keyframes g-rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+.grid-home .g-rise { animation: g-rise 0.8s var(--ease-out) both; }
+.grid-home .g-rise--2 { animation-delay: 0.1s; }
+.grid-home .g-rise--3 { animation-delay: 0.2s; }
+
+/* Top bar ----------------------------------------------------------------- */
+
+.grid-home .g-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  backdrop-filter: saturate(1.4) blur(16px);
+  -webkit-backdrop-filter: saturate(1.4) blur(16px);
+}
+.grid-home .g-bar-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: var(--wrap);
+  height: var(--bar-h);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  box-sizing: content-box;
+}
+.grid-home .g-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: var(--w-heading);
+  font-variation-settings: var(--rond-display);
+  letter-spacing: -0.02em;
+}
+.grid-home .g-brand-face { width: 34px; height: 34px; }
+.grid-home .g-brand-tld { color: var(--muted); }
+.grid-home .g-bar-links { display: flex; align-items: center; gap: 2px; }
+.grid-home .g-bar-link {
+  padding: 8px 14px;
+  border-radius: var(--radius-full);
+  color: var(--muted);
+  font-weight: var(--w-label);
+  transition: color var(--fast) var(--ease-out), background-color var(--fast) var(--ease-out);
+}
+.grid-home .g-bar-link:hover { color: var(--ink); background: var(--raised); }
+.grid-home .g-pill {
+  margin-left: 6px;
+  padding: 9px 18px;
+  border-radius: var(--radius-full);
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: var(--w-label);
+  transition: transform var(--fast) var(--ease-out);
+}
+.grid-home .g-pill:hover { transform: translateY(-1px); }
+
+/* Hero -------------------------------------------------------------------- */
+
+.grid-home .g-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: clamp(16px, 2.6vw, 36px) var(--gutter) 0;
+  text-align: center;
+}
+.grid-home .g-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  font-size: clamp(42px, 6.2vw, 88px);
+  font-weight: 780;
+  font-variation-settings: var(--rond-display);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.grid-home .g-title-line { display: block; }
+.grid-home .g-build {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.24em;
+  margin-top: 0.06em;
+  white-space: nowrap;
+}
+.grid-home .g-build-lead { display: inline-block; }
+.grid-home .g-word {
+  display: inline-flex;
+  padding: 0 0.3em 0.08em;
+  border-radius: 0.36em;
+  overflow: hidden;
+  transform: rotate(-2deg);
+  transition: background-color 450ms var(--ease-out), color 450ms var(--ease-out);
+}
+.grid-home .g-word-text { display: inline-block; white-space: nowrap; }
+.grid-home .g-lede {
+  margin: clamp(14px, 2vw, 22px) 0 0;
+  color: var(--muted);
+  font-size: clamp(17px, 1.7vw, 21px);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+/* The stage: one block in the current project's colour. */
+.grid-home .g-stage-wrap {
+  width: 100%;
+  margin-top: clamp(22px, 2.6vw, 34px);
+}
+.grid-home .g-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(16px, 3vw, 40px);
+  padding: clamp(12px, 2vw, 24px) clamp(20px, 4vw, 56px) clamp(12px, 2vw, 24px) clamp(12px, 2vw, 24px);
+  border-radius: clamp(28px, 3.4vw, 44px);
+  background: var(--block);
+  color: var(--on);
+  text-align: left;
+  transition: background-color 600ms var(--ease-out), color 600ms var(--ease-out);
+}
+.grid-home .g-stage-art {
+  position: relative;
+  /* Keep the hero inside one screen on a laptop: the art gives way to the viewport's height. */
+  width: min(100%, calc((100svh - 540px) * 1.4));
+  min-width: min(100%, 320px);
+  justify-self: center;
+}
+.grid-home .g-stage-mini { width: 100%; }
+.grid-home .g-stage-text { display: grid; }
+.grid-home .g-stage-item {
+  grid-area: 1 / 1;
+  align-self: center;
+  transition: opacity 400ms var(--ease-out), transform 500ms var(--ease-out), visibility 0s;
+}
+.grid-home .g-stage-item[data-on="false"] {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), visibility 0s 200ms;
+}
+.grid-home .g-stage-item[data-on="true"] { transition-delay: 120ms; }
+.grid-home .g-stage-name {
+  margin: 0;
+  font-size: clamp(34px, 4vw, 56px);
+  font-weight: var(--w-display);
+  font-variation-settings: var(--rond-display);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.grid-home .g-stage-line {
+  margin: 14px 0 0;
+  max-width: 34ch;
+  font-size: clamp(16px, 1.45vw, 19px);
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--on) 84%, var(--block));
+  text-wrap: pretty;
+}
+.grid-home .g-stage-actions { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Tabs: wrap onto two rows when they do not fit, so every project stays in sight. */
+.grid-home .g-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+.grid-home .g-tab {
+  --pad: 10px 16px 10px 14px;
+  position: relative;
+  padding: var(--pad);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--raised);
+  color: var(--muted);
+  font: inherit;
+  font-size: 15px;
+  font-weight: var(--w-label);
+  font-variation-settings: "ROND" 90;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: color var(--fast) var(--ease-out), background-color var(--fast) var(--ease-out);
+}
+.grid-home .g-tab:hover { color: var(--ink); background: var(--hover); }
+.grid-home .g-tab[data-on="true"] { color: var(--ink); }
+.grid-home .g-tab-label { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.grid-home .g-tab-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+/* The fill: the tab redrawn in the project's block colours, revealed left to right. */
+.grid-home .g-tab-fill {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: var(--pad);
+  border-radius: inherit;
+  background: var(--block);
+  color: var(--on);
+  pointer-events: none;
+}
+
+/* Sections ---------------------------------------------------------------- */
+
+.grid-home .g-section {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: clamp(88px, 11vw, 150px) var(--gutter) 0;
+}
+.grid-home .g-section--tight { padding-top: clamp(64px, 8vw, 110px); }
+.grid-home .g-h2 {
+  margin: 0 0 clamp(24px, 3.6vw, 44px);
+  font-size: clamp(40px, 6vw, 76px);
+  font-weight: var(--w-display);
+  font-variation-settings: var(--rond-display);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.grid-home .g-h3 {
+  margin: 0 0 18px;
+  font-size: clamp(30px, 3.6vw, 44px);
+  font-weight: var(--w-display);
+  font-variation-settings: var(--rond-display);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+/* The bento --------------------------------------------------------------- */
+
+.grid-home .g-bento {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.grid-home .g-tile { display: flex; min-width: 0; }
+.grid-home .g-tile-link {
+  display: flex;
+  width: 100%;
+  border-radius: 28px;
+  transition: transform 300ms var(--ease-out);
+}
+.grid-home .g-tile-link:hover,
+.grid-home .g-tile[data-playing="true"] .g-tile-link { transform: translateY(-4px); }
+.grid-home .g-tile-link:focus-visible { outline-offset: 4px; border-radius: 30px; }
+.grid-home .g-tile-block {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 10px;
+  overflow: clip;
+  background: var(--block);
+  color: var(--on);
+  transition: box-shadow 300ms var(--ease-out);
+}
+.grid-home .g-tile-link:hover .g-tile-block,
+.grid-home .g-tile[data-playing="true"] .g-tile-block { box-shadow: var(--shadow-card); }
+.grid-home .g-tile-art {
+  flex: 1;
+  display: grid;
+  place-items: center;
+}
+.grid-home .g-tile-art > .mini { max-width: 100%; }
+.grid-home .g-tile-text { padding: 6px 14px 14px; }
+.grid-home .g-tile-name {
+  margin: 0;
+  font-size: 26px;
+  font-weight: var(--w-display);
+  font-variation-settings: var(--rond-display);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+.grid-home .g-tile-line {
+  margin: 6px 0 14px;
+  color: color-mix(in srgb, var(--on) 84%, var(--block));
+  font-size: 16px;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.grid-home .g-tile-text .g-chip { margin: 0; }
+
+/* Silo: the large tile, two columns by two rows. */
+.grid-home .g-tile--big { grid-column: span 2; grid-row: span 2; }
+.grid-home .g-tile--big .g-tile-text { padding: 4px 22px 20px; }
+.grid-home .g-tile--big .g-tile-name { font-size: clamp(30px, 3vw, 40px); }
+.grid-home .g-tile--big .g-tile-line { font-size: 18px; max-width: 46ch; }
+/* otto: wide, the scene on the left and the words beside it. */
+.grid-home .g-tile--wide { grid-column: span 2; }
+.grid-home .g-tile--wide .g-tile-block { flex-direction: row; align-items: center; }
+.grid-home .g-tile--wide .g-tile-art { flex: 1.6; }
+.grid-home .g-tile--wide .g-tile-text { flex: 1; padding: 14px 18px 14px 8px; }
+
+/* Without JavaScript, the details every tile links to. */
+.grid-home .g-nojs { display: grid; gap: 28px; margin-top: 48px; }
+.grid-home .g-nojs-item p, .grid-home .g-nojs-item ul { margin: 6px 0 0; color: var(--muted); }
+.grid-home .g-nojs-item a { text-decoration: underline; color: var(--ink); }
+
+/* The detail dialog -------------------------------------------------------- */
+
+.grid-home .g-detail { position: fixed; inset: 0; z-index: 1100; }
+.grid-home .g-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(27, 24, 21, 0.42);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.grid-home .g-sheet-pos {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(16px, 3vw, 40px);
+  pointer-events: none;
+}
+.grid-home .g-sheet {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(16px, 2.6vw, 36px);
+  width: min(1120px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(14px, 2vw, 24px) clamp(22px, 3vw, 44px) clamp(14px, 2vw, 24px) clamp(14px, 2vw, 24px);
+  background: var(--block);
+  color: var(--on);
+  box-shadow: 0 40px 120px rgba(20, 14, 6, 0.35);
+  pointer-events: auto;
+}
+.grid-home .g-sheet-art { align-self: center; }
+.grid-home .g-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--on) 10%, transparent);
+  color: var(--on);
+  cursor: pointer;
+  transition: background-color var(--fast) var(--ease-out);
+}
+.grid-home .g-close:hover { background: color-mix(in srgb, var(--on) 18%, transparent); }
+.grid-home .g-close svg { width: 16px; height: 16px; }
+.grid-home .g-sheet-info { padding: 28px 0; }
+.grid-home .g-sheet-name {
+  margin: 0;
+  padding-right: 48px;
+  font-size: clamp(36px, 4vw, 56px);
+  font-weight: var(--w-display);
+  font-variation-settings: var(--rond-display);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.grid-home .g-sheet-line {
+  margin: 12px 0 0;
+  font-size: 18px;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--on) 86%, var(--block));
+  text-wrap: pretty;
+}
+.grid-home .g-sheet-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.grid-home .g-sheet-chips:empty { display: none; }
+.grid-home .g-sheet-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.grid-home .g-sheet-points {
+  display: grid;
+  gap: 10px;
+  margin: 24px 0 0;
+  padding: 20px 0 0;
+  border-top: 1px solid color-mix(in srgb, var(--on) 14%, transparent);
+  list-style: none;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.grid-home .g-sheet-points li { position: relative; padding-left: 20px; }
+.grid-home .g-sheet-points li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.55em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.grid-home .g-sheet-facts { display: grid; gap: 12px; margin: 22px 0 0; }
+.grid-home .g-sheet-facts > div { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: baseline; }
+.grid-home .g-sheet-facts dt {
+  font-size: 14px;
+  font-weight: var(--w-label);
+  color: color-mix(in srgb, var(--on) 75%, var(--block));
+}
+.grid-home .g-sheet-facts dd { margin: 0; font-size: 16px; }
+.grid-home .g-tech { display: flex; flex-wrap: wrap; gap: 6px; }
+.grid-home .g-tech .g-chip { padding: 4px 10px; font-size: 13px; }
+
+/* Also built, Work, Writing: compact rows ------------------------------------ */
+
+/* Work and Writing (../sections): the page only gives them its width. */
+.grid-home .g-shared { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
+.grid-home .g-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 clamp(32px, 5vw, 72px);
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+.grid-home .g-pair > .g-section { max-width: none; margin: 0; padding-left: 0; padding-right: 0; min-width: 0; }
+.grid-home .g-rows { margin: 0; padding: 0; list-style: none; }
+.grid-home .g-row {
+  display: grid;
+  gap: 4px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.grid-home .g-row:last-child { border-bottom: 1px solid var(--line); }
+.grid-home .g-small {
+  grid-template-columns: 150px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 24px;
+}
+.grid-home .g-row-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  font-size: 20px;
+  font-weight: var(--w-heading);
+  font-variation-settings: var(--rond-display);
+  letter-spacing: -0.02em;
+}
+.grid-home .g-row-name:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.grid-home .g-row-line { color: var(--muted); line-height: 1.45; }
+.grid-home .g-small .g-chip { font-size: 13px; }
+.grid-home .g-job-head,
+.grid-home .g-post {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+.grid-home .g-job-role,
+.grid-home .g-post-title { font-weight: var(--w-label); }
+.grid-home .g-post { padding: 2px 0; }
+.grid-home .g-post:hover .g-post-title { text-decoration: underline; text-underline-offset: 3px; }
+.grid-home .g-date {
+  flex: none;
+  color: var(--muted);
+  font-size: 15px;
+  font-feature-settings: "tnum";
+}
+.grid-home .g-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 18px;
+  padding: 9px 16px;
+  border-radius: var(--radius-full);
+  background: var(--raised);
+  font-weight: var(--w-label);
+  transition: background-color var(--fast) var(--ease-out);
+}
+.grid-home .g-more:hover { background: var(--hover); }
+
+/* Say hi ------------------------------------------------------------------ */
+
+.grid-home .g-hi {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.grid-home .g-crowd { display: flex; justify-content: center; align-items: flex-end; margin-bottom: 20px; }
+.grid-home .g-wave { display: inline-flex; margin: 0 -3px; cursor: default; }
+.grid-home .g-wave-face { width: clamp(52px, 7vw, 84px); height: auto; aspect-ratio: 1; }
+.grid-home .g-wave--me .g-wave-face { width: clamp(72px, 9.5vw, 116px); }
+.grid-home .g-hi-title {
+  margin: 0;
+  font-size: clamp(72px, 12vw, 160px);
+  font-weight: 780;
+  font-variation-settings: var(--rond-display);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+.grid-home .g-email {
+  margin-top: clamp(22px, 3vw, 34px);
+  padding: 14px 26px;
+  border-radius: var(--radius-full);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: clamp(20px, 2.4vw, 28px);
+  font-weight: var(--w-heading);
+  font-variation-settings: var(--rond-display);
+  letter-spacing: -0.015em;
+  transition: transform var(--fast) var(--ease-out);
+}
+.grid-home .g-email:hover { transform: translateY(-2px); }
+.grid-home .g-socials {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.grid-home .g-social {
+  display: inline-block;
+  padding: 9px 18px;
+  border-radius: var(--radius-full);
+  background: var(--raised);
+  font-weight: var(--w-label);
+  transition: background-color var(--fast) var(--ease-out);
+}
+.grid-home .g-social:hover { background: var(--hover); }
+
+/* Footer: clear of the view switch (bottom right). */
+.grid-home .g-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  max-width: var(--wrap);
+  margin: clamp(88px, 11vw, 140px) auto 0;
+  padding: 24px var(--gutter) 96px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 15px;
+  box-sizing: content-box;
+}
+
+/* Medium: two columns --------------------------------------------------------- */
+
+@media (max-width: 1023px) {
+  .grid-home .g-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-home .g-tile--big { grid-column: span 2; grid-row: auto; }
+  .grid-home .g-tile--wide { grid-column: auto; }
+  .grid-home .g-tile--wide .g-tile-block { flex-direction: column; align-items: stretch; }
+  .grid-home .g-tile--wide .g-tile-text { padding: 6px 14px 14px; }
+  .grid-home .g-tile--big .g-tile-block,
+  .grid-home .g-tile--end .g-tile-block { flex-direction: row; align-items: center; }
+  .grid-home .g-tile--big .g-tile-art,
+  .grid-home .g-tile--end .g-tile-art { flex: 1.35; }
+  .grid-home .g-tile--big .g-tile-text,
+  .grid-home .g-tile--end .g-tile-text { flex: 1; padding: 14px 18px 14px 4px; }
+  .grid-home .g-tile--end { grid-column: span 2; }
+  .grid-home .g-pair { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 860px) {
+  .grid-home .g-stage { grid-template-columns: 1fr; gap: 8px; padding: 12px 12px 26px; text-align: left; }
+  .grid-home .g-stage-art { width: min(100%, calc((100svh - 420px) * 1.4)); min-width: min(100%, 340px); }
+  .grid-home .g-stage-text { padding: 0 12px; }
+  .grid-home .g-stage-item { align-self: start; }
+  .grid-home .g-sheet { grid-template-columns: 1fr; align-items: start; }
+  .grid-home .g-sheet-info { padding: 0 8px 12px; }
+  .grid-home .g-small { grid-template-columns: 1fr; gap: 6px; }
+  .grid-home .g-small .g-chip { justify-self: start; }
+}
+
+/* Tablet: under the scene, the name on the left and the words beside it. */
+@media (min-width: 641px) and (max-width: 860px) {
+  .grid-home .g-stage-item {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    column-gap: 24px;
+  }
+  .grid-home .g-stage-name { grid-row: span 2; }
+  .grid-home .g-stage-line { margin-top: 0; }
+  .grid-home .g-stage-actions { margin-top: 16px; }
+}
+
+/* Narrow: one column, the detail is a full-screen sheet ------------------------ */
+
+@media (max-width: 640px) {
+  .grid-home { --bar-h: 60px; }
+  .grid-home .g-bar-link--wide { display: none; }
+  .grid-home .g-brand { font-size: 18px; }
+  .grid-home .g-brand-face { width: 30px; height: 30px; }
+  .grid-home .g-build { flex-direction: column; gap: 0.08em; }
+  .grid-home .g-word { margin-top: 0.04em; }
+  .grid-home .g-title { font-size: clamp(40px, 11.4vw, 64px); }
+  .grid-home .g-tab { --pad: 8px 11px 8px 9px; font-size: 14px; }
+  .grid-home .g-tab-label { gap: 6px; }
+  .grid-home .g-tab-dot { width: 7px; height: 7px; }
+  .grid-home .g-tabs { gap: 6px; }
+
+  .grid-home .g-bento { grid-template-columns: 1fr; }
+  .grid-home .g-tile--big,
+  .grid-home .g-tile--end { grid-column: auto; }
+  .grid-home .g-tile--big .g-tile-block,
+  .grid-home .g-tile--end .g-tile-block { flex-direction: column; align-items: stretch; }
+  .grid-home .g-tile--big .g-tile-text,
+  .grid-home .g-tile--end .g-tile-text { padding: 6px 14px 14px; }
+  .grid-home .g-tile--big .g-tile-name { font-size: 28px; }
+  .grid-home .g-tile--big .g-tile-line { font-size: 16px; }
+
+  .grid-home .g-sheet-pos { padding: 0; }
+  .grid-home .g-sheet {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    align-content: start;
+    padding: 56px 12px 40px;
+  }
+  /* Stays in reach while the sheet scrolls (the sheet has no transform once it has grown). */
+  .grid-home .g-close {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    background: color-mix(in srgb, var(--block) 80%, transparent);
+    box-shadow: inset 0 0 0 100px color-mix(in srgb, var(--on) 10%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .grid-home .g-sheet-name { padding-right: 0; }
+  .grid-home .g-job-head { flex-direction: column; gap: 2px; }
+}
