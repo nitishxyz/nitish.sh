@@ -102,28 +102,10 @@ repo show the drawing style. The mark: `brand/mark.svg`.
 
 ## Pager
 
-`pager-mail-inbox-light.png` (Nitish's screenshot of the mail client, 6 Dec 2026).
-
-What to copy: three columns on white. **Sidebar** (very pale grey-lilac, about 18% of the
-width): a black fully rounded "Compose" button with a pencil-square glyph and a small collapse
-chevron beside it; "All inboxes" (blue count at the right) and "Mentions"; then the mailbox
-"you@acme.test" with a small round letter avatar, and under it Inbox (the selected row: a
-rounded grey highlight, bold, blue count), Assigned to me, Snoozed, Sent, Done, Junk, Trash,
-each with a thin line icon; a small grey "Shared" heading and "Catch-all" with a green letter
-avatar; at the bottom the account row (avatar, address, domain). **List** (about 31%): "Inbox"
-in bold with the address and "· 9 unread" under it, a "Filter" pill and a search glyph at the
-right; rows of three lines with no dividers: senders ("Lena, me", bold when unread, with a blue
-dot in the left gutter and a thread count in grey), the time at the right (blue and bold when
-unread: "12m"), the subject in bold, one line of preview in grey ending in an ellipsis.
-**Reading pane** (the rest): empty, with a small open-envelope glyph, "Pick a thread to read"
-and key hints (J K move, ⌘K jump, ? shortcuts). Ink is near-black, the only colour is the blue
-of unread marks and counts, hairline column dividers, generous line height.
-
-The thread view, the agent's draft and the approve control are not in the screenshot: take
-those from the components:
-`/Users/bat/dev/nitishxyz/pager/apps/mail/src/components/` (`shell`, `list`, `thread`,
-`drafts`, `agents`) and the kit's tokens in `/Users/bat/dev/nitishxyz/pager/packages/ui/src/styles.css`
-(monochrome surfaces, near-black primary, blue `#4285f4` as the single accent).
+The Mac window is rebuilt in code (`minis/pager/`, measured from pager.chat's
+`site/src/assets/app/window-light.webp` and the GPUI source in `pager/native/crates`). The iPhone
+shows the app's own screens (`pager/native/ios/shots/mail-*-light.png`, from `native/ios/shots.sh`);
+when they change, re-run that, then `node scripts/lab-assets.mjs`.
 
 ## Tides
 

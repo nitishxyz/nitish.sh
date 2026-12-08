@@ -6,15 +6,13 @@ import { Detail } from "./Detail";
 import { blockVars, EASE } from "./shared";
 
 /**
- * How big each tile is. Silo is the large one: it is the biggest of the builds and its
- * scene has the most to show. otto is wide on a full grid: open source, live, and the
- * thing this site was built with. Everything else, and any project added later, is a
- * regular tile. On two columns Tides closes the grid as a wide tile instead.
+ * How big each tile is. Pager, first in the list, is the large one (its Mac window and
+ * iPhone need the room). otto, last, is wide on three columns and closes the grid as a wide
+ * tile on two. Everything else, and any project added later, is a regular tile.
  */
 const SIZE: Partial<Record<FlagshipId, string>> = {
-  silo: "g-tile--big",
-  otto: "g-tile--wide",
-  tides: "g-tile--end",
+  pager: "g-tile--big",
+  otto: "g-tile--wide g-tile--end",
 };
 
 const isFlagship = (h: string): h is FlagshipId => flagships.some((f) => f.id === h);

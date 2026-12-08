@@ -44,6 +44,76 @@ export interface Flagship {
 
 export const flagships: Flagship[] = [
   {
+    id: "pager",
+    name: "Pager",
+    builds: "team inboxes",
+    line: "Team email on your own domains with AI teammates: addresses for people and agents, shared inboxes, approvals. It runs in your own Cloudflare account.",
+    points: [
+      "People and agents share mailboxes, get assigned threads and @mention each other.",
+      "Agents draft replies; a person approves what gets sent.",
+      "Mail on the web, a native Mac app and an iPhone app.",
+    ],
+    role: "Designed and built it",
+    url: "https://pager.chat",
+    urlLabel: "pager.chat",
+    tech: ["TypeScript", "Cloudflare Workers", "Postgres", "Rust", "Swift"],
+    status: "On the web, Mac and iPhone",
+    // The middle of Pager's mark (amber #FFC53D to coral #FF8A65): Meet, beside it, has the amber.
+    color: { block: "#ffe7d6", on: "#5a2608", accent: "#ff9a4d", onAccent: "#1a0c00" },
+  },
+  {
+    id: "meet",
+    name: "Pager Meet",
+    builds: "calling apps",
+    line: "Video calls on Mac and iPhone, straight from your device to theirs.",
+    points: [
+      "Calls go device to device, encrypted. Nothing to sign up for.",
+      "Ring someone, or send a link to a room for up to six.",
+      "Native apps in Rust and Swift on Media over QUIC and iroh.",
+    ],
+    role: "Designed and built it",
+    url: "https://meet.pager.chat",
+    urlLabel: "meet.pager.chat",
+    tech: ["Rust", "GPUI", "Swift", "Media over QUIC", "iroh"],
+    status: "Live on Mac, iPhone in TestFlight",
+    color: { block: "#fcefd2", on: "#4a2f00", accent: "#f2ae1c", onAccent: "#1a1400" },
+  },
+  {
+    id: "bunk",
+    name: "Bunk",
+    builds: "Mac VMs",
+    line: "Real macOS and Linux machines in seconds, for you and your AI agents: a CLI, an MCP connector, iPhone simulators and GitHub Actions runners.",
+    points: [
+      "Machines, simulators and CI on a Mac you already own, free.",
+      "A Mac for your agent, over the CLI or MCP.",
+      "Linux on the same Macs, and Macs shared with a team.",
+    ],
+    role: "Designed and built it",
+    url: "https://bunk.host",
+    urlLabel: "bunk.host",
+    tech: ["macOS VMs", "CLI", "MCP", "GitHub Actions"],
+    status: "Free on a Mac you own",
+    // Bunk's site is monochrome (near-black primary on a warm white); its blue is Riven's.
+    color: { block: "#ecebe5", on: "#202329", accent: "#0d0f12", onAccent: "#ffffff" },
+  },
+  {
+    id: "pulse",
+    name: "Pulse",
+    builds: "health tools",
+    line: "An open health platform: drop in a lab report and see it on your body, with your wearable's days beside it.",
+    points: [
+      "Reflect reads every result on a lab report and places it where it belongs.",
+      "Open models turn a strap's raw signals into sleep, recovery and rhythm.",
+      "Open at every layer, from the sensor to the page your doctor sees.",
+    ],
+    role: "Designed and built it",
+    url: "https://reflect.pulse.nitish.sh",
+    urlLabel: "reflect.pulse.nitish.sh",
+    tech: ["TypeScript", "Swift", "Python", "BLE", "three.js"],
+    status: "Reflect is live",
+    color: { block: "#ddf5e4", on: "#0b3d22", accent: "#1e9e5a", onAccent: "#ffffff" },
+  },
+  {
     id: "silo",
     name: "Silo",
     builds: "workspaces",
@@ -83,38 +153,20 @@ export const flagships: Flagship[] = [
     color: { block: "#dce9fe", on: "#0e2452", accent: "#4285f4", onAccent: "#ffffff" },
   },
   {
-    id: "meet",
-    name: "Pager Meet",
-    builds: "calling apps",
-    line: "Video calls on Mac and iPhone, straight from your device to theirs.",
+    id: "tides",
+    name: "Tides",
+    builds: "astrology apps",
+    line: "Vedic astrology for your body and your day: one clear reading each morning and three small things to do.",
     points: [
-      "Calls go device to device, encrypted. Nothing to sign up for.",
-      "Ring someone, or send a link to a room for up to six.",
-      "Native apps in Rust and Swift on Media over QUIC and iroh.",
+      "One word for the day, and one line saying why.",
+      "Three small things, sized to you: eat, move, rest.",
+      "Every position and date is computed; AI only words it.",
     ],
     role: "Designed and built it",
-    url: "https://meet.pager.chat",
-    urlLabel: "meet.pager.chat",
-    tech: ["Rust", "GPUI", "Swift", "Media over QUIC", "iroh"],
-    status: "Live on Mac, iPhone in TestFlight",
-    color: { block: "#fcefd2", on: "#4a2f00", accent: "#f2ae1c", onAccent: "#1a1400" },
-  },
-  {
-    id: "pulse",
-    name: "Pulse",
-    builds: "health tools",
-    line: "An open health platform: drop in a lab report and see it on your body, with your wearable's days beside it.",
-    points: [
-      "Reflect reads every result on a lab report and places it where it belongs.",
-      "Open models turn a strap's raw signals into sleep, recovery and rhythm.",
-      "Open at every layer, from the sensor to the page your doctor sees.",
-    ],
-    role: "Designed and built it",
-    url: "https://reflect.pulse.nitish.sh",
-    urlLabel: "reflect.pulse.nitish.sh",
-    tech: ["TypeScript", "Swift", "Python", "BLE", "three.js"],
-    status: "Reflect is live",
-    color: { block: "#ddf5e4", on: "#0b3d22", accent: "#1e9e5a", onAccent: "#ffffff" },
+    tech: ["Swift", "SwiftUI", "TypeScript", "Hono", "Postgres"],
+    status: "In development for iPhone",
+    // Tides' moonlit indigo, in its night values (apps/ios Palette.swift, Hue.moon dark).
+    color: { block: "#1d2245", on: "#dee3ff", accent: "#aeb9ff", onAccent: "#0e1014" },
   },
   {
     id: "otto",
@@ -133,56 +185,6 @@ export const flagships: Flagship[] = [
     tech: ["TypeScript", "Bun", "Hono", "Tauri", "ai-sdk"],
     status: "Open source, MIT",
     color: { block: "#fde2dc", on: "#4d1410", accent: "#c9403a", onAccent: "#ffffff" },
-  },
-  {
-    id: "bunk",
-    name: "Bunk",
-    builds: "Mac VMs",
-    line: "Real macOS and Linux machines in seconds, for you and your AI agents: a CLI, an MCP connector, iPhone simulators and GitHub Actions runners.",
-    points: [
-      "Machines, simulators and CI on a Mac you already own, free.",
-      "A Mac for your agent, over the CLI or MCP.",
-      "Linux on the same Macs, and Macs shared with a team.",
-    ],
-    role: "Designed and built it",
-    url: "https://bunk.host",
-    urlLabel: "bunk.host",
-    tech: ["macOS VMs", "CLI", "MCP", "GitHub Actions"],
-    status: "Free on a Mac you own",
-    // Bunk's site is monochrome (near-black primary on a warm white); its blue is Riven's.
-    color: { block: "#ecebe5", on: "#202329", accent: "#0d0f12", onAccent: "#ffffff" },
-  },
-  {
-    id: "pager",
-    name: "Pager",
-    builds: "team inboxes",
-    line: "Self-hosted email and support for teams, running in your own Cloudflare account, with AI agents that work threads and hand off to people.",
-    points: [
-      "Any number of domains, with shared inboxes for people and teams.",
-      "Agents draft replies; a person approves what gets sent.",
-      "One command deploys all of it into your own account.",
-    ],
-    role: "Designed and built it",
-    tech: ["TypeScript", "Cloudflare Workers", "R2", "Postgres", "Bun"],
-    status: "Pre-release",
-    // TODO(nitish): Pager has no colour of its own yet (its kit is monochrome); this pink is a stand-in.
-    color: { block: "#fde3ee", on: "#5a1436", accent: "#c2478f", onAccent: "#ffffff" },
-  },
-  {
-    id: "tides",
-    name: "Tides",
-    builds: "astrology apps",
-    line: "Vedic astrology for your body and your day: one clear reading each morning and three small things to do.",
-    points: [
-      "One word for the day, and one line saying why.",
-      "Three small things, sized to you: eat, move, rest.",
-      "Every position and date is computed; AI only words it.",
-    ],
-    role: "Designed and built it",
-    tech: ["Swift", "SwiftUI", "TypeScript", "Hono", "Postgres"],
-    status: "In development for iPhone",
-    // Tides' moonlit indigo, in its night values (apps/ios Palette.swift, Hue.moon dark).
-    color: { block: "#1d2245", on: "#dee3ff", accent: "#aeb9ff", onAccent: "#0e1014" },
   },
 ];
 
@@ -251,7 +253,7 @@ export const contact = {
 
 /** The homepage's description for search results and shared links (155 characters at most). */
 export const HOME_DESCRIPTION =
-  "Nitish Sharma, senior software engineer, mobile and full-stack. I build Silo, Riven, Pager Meet, Pulse and otto: React Native, TypeScript, Rust and Swift.";
+  "Nitish Sharma, senior software engineer, mobile and full-stack. I build Pager, Pager Meet, Bunk, Pulse and Silo: React Native, TypeScript, Rust and Swift.";
 
 /** A lab page's path once it is live: "/lab/blog/x/" → "/blog/x/". */
 export function livePath(path: string): string {

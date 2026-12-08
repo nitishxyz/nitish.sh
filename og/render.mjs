@@ -24,14 +24,14 @@ const DEFAULT_TINT = { block: "#e3e6ff", on: "#161a4a", accent: "#5b6cff" };
 
 /** The projects, as the homepage's pills: name, block, text, accent (src/lab/projects.ts). */
 const PROJECTS = [
+  ["Pager", "#ffe7d6", "#5a2608", "#ff9a4d"],
+  ["Pager Meet", "#fcefd2", "#4a2f00", "#f2ae1c"],
+  ["Bunk", "#ecebe5", "#202329", "#0d0f12"],
+  ["Pulse", "#ddf5e4", "#0b3d22", "#1e9e5a"],
   ["Silo", "#e3e6ff", "#161a4a", "#5b6cff"],
   ["Riven", "#dce9fe", "#0e2452", "#4285f4"],
-  ["Pager Meet", "#fcefd2", "#4a2f00", "#f2ae1c"],
-  ["Pulse", "#ddf5e4", "#0b3d22", "#1e9e5a"],
-  ["otto", "#fde2dc", "#4d1410", "#c9403a"],
-  ["Bunk", "#ecebe5", "#202329", "#0d0f12"],
-  ["Pager", "#fde3ee", "#5a1436", "#c2478f"],
   ["Tides", "#1d2245", "#dee3ff", "#aeb9ff"],
+  ["otto", "#fde2dc", "#4d1410", "#c9403a"],
 ];
 
 const FACE = `data:image/svg+xml;base64,${Buffer.from(blobatar("Nitish", { animate: "never" })).toString("base64")}`;

@@ -9,7 +9,8 @@ import sharp from "sharp";
 const DEV = "/Users/bat/dev";
 const RIVEN = `${DEV}/slashforge/riven-cash/apps/landing/public/images`;
 const TIDES = `${DEV}/slashforge/astro/apps/ios/shots/loop`;
-const PAGER = "/Users/bat/Desktop/pager-screenshots";
+// Pager: the iPhone app (native/ios/shots.sh).
+const PAGER_IOS = `${DEV}/nitishxyz/pager/native/ios/shots`;
 const REF = "src/lab/ref";
 const OUT = "src/lab/assets";
 
@@ -35,11 +36,8 @@ const jobs = [
     "breath-3", "evening-tap-2", "evening-settled-light",
   ].map((n) => [`tides/${n}`, `${TIDES}/${n}.png`, { width: PHONE_W }]),
 
-  // Pager: the mail client and admin, captured at 2880 × 1800.
-  ...[
-    "mail-inbox-light", "mail-thread-light", "mail-reply-light", "mail-spotlight-light", "admin-new-agent-light",
-    "mail-inbox-dark", "mail-thread-dark", "mail-reply-dark",
-  ].map((n) => [`pager/${n}`, `${PAGER}/${n}.png`, { width: DESK_W }]),
+  // Pager: the iPhone app on the shared support@ inbox (the Mac window is built in code, minis/pager).
+  ...["mail-shared-support", "mail-thread-shared"].map((n) => [`pager/ios-${n.replace("mail-", "")}`, `${PAGER_IOS}/${n}-light.png`, { width: PHONE_W }]),
 
   // Silo: Nitish's two screenshots (6 Dec 2026), cropped to the window.
   ["silo/agent-tab", `${REF}/silo-agent-tab.png`, { width: DESK_W, crop: { left: 112, top: 76, width: 2088, height: 1408 } }],

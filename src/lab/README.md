@@ -60,7 +60,7 @@ miniature is made of:
 | Pulse | Reflect's real anatomical point cloud and shaders, in three.js | `PulseMini.tsx`, `pulse-cloud.ts` |
 | otto | The session card from ottocode.io's hero, ported | `OttoMini.tsx` |
 | Bunk | bunk.host's hero figure, running from its own code | `BunkMini.tsx`, `bunk/` |
-| Pager | Screenshots of the mail client, in a window with a camera and pointer | `PagerMini.tsx` |
+| Pager | The Mac app rebuilt in code at true proportions (an agent's reply typed out, approved, sent), with the iPhone app's own screens beside it | `pager/PagerBuilt.tsx` |
 | Tides | The iOS build's screens, in three phones | `TidesMini.tsx` |
 
 - Screens are built by `node scripts/lab-assets.mjs` into `src/lab/assets/` (WebP; sources and

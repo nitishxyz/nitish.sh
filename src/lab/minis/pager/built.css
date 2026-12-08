@@ -1,0 +1,892 @@
+/*
+ * PagerBuilt: Pager for Mac at the real app's proportions. Every selector starts with .pager-built.
+ *
+ * The window is 50em wide and stands for the real window, 1280 × 820 pt: 1 pt = 50em / 1280.
+ * Every size below is calc(N * var(--px)) with N in real points, font sizes included. --px is
+ * registered as a <length>, so it is computed once at .pager-built and inherits as a length.
+ * As in Silo, the scene (.pg-stage) is laid out 4× larger and scaled by 0.25, so that 12 pt text
+ * never meets the browser's minimum font size at 300 px wide (it is texture there, as in a photo).
+ *
+ * Sources. Sizes and colours are the app's own (pager/native/crates/pager-app/src): theme.rs
+ * tokens (canvas #faf7f2, dim #f6f2eb, sunken #f1ece4, hover #e9e2d7, ink #1b1815, ink-2 #5f584f,
+ * ink-3 #6e675d, line #1b18151a, primary #f2ae1c, brand #8a5600, success #146a40, warning
+ * #94500a), theme/scale.rs type (caption 12/16, meta 13/18, row 14/20, body 15/23, heading 20/26;
+ * 400 / 500 / 600 / 700 / 800; radius 6 / 10 / 14 / 20), and each view's file named below.
+ * They were checked against site/src/assets/app/window-light.webp (2240 × 1435): that capture is
+ * the 1280 × 820 pt window (2560 × 1640 at 2×) scaled by 0.875, so 1 pt = 1.75 image px.
+ *
+ *   window         1280 × 820 · corners ≈ 19 (34 px, macOS's continuous curve) · lights 14 ⌀,
+ *                  centres 24.5 / 48 / 71.5, 27 down (43 / 84 / 124 px, 47 px)
+ *   columns        sidebar 248 (edge at 432 px) · list 400 (edge at 1132 px) · reader 632
+ *   sidebar        dim; 52 title bar; wordmark 17 (mark 0.8 × 17 tall), 20 in; rows 32 on a 34
+ *                  pitch from 78 (All inboxes centre 94 = 165 px); headings 12/16 600, 16 above,
+ *                  4 below ("Your addresses" centre 204 = 357 px); folders 20 further in (icon
+ *                  centre 38 = 66 px, label 56 = 98 px); account area 67 tall from 753 (1318 px):
+ *                  28 creature, 13/17 + 12/16, chevrons 15
+ *   list           header 52: "Inbox" 17/22 700, address 13/18, count 12, refresh 32 (centre 364
+ *                  from the list's left = 1069 px); rows 84 (8 / 2 around, 10 / 10 inside, radius
+ *                  10): dot gutter 14, creature 32, sender + subject 14/20, snippet 13/18,
+ *                  assignee 16, time 12/16
+ *   reader         toolbar 52, 20 in: buttons 32 (icon 18) 4 apart, 8 after × (x centre 36.6 =
+ *                  1197 px, next 76 = 1266 px); assignee chip 28, at 244 (1560 px); column 28 in,
+ *                  20/26 title centre 65 (114 px), people row 28 (centre 104 = 182 px), first card
+ *                  at 136 (238 px); cards 12 apart
+ *   message card   padding 20, gap 14, radius 14, creature 36 · Nadia's 173 tall (238→540 px)
+ *   comment        padding 12, radius 10, warning 30 % edge on 7 % fill, creature 28, 13/18 name,
+ *                  14/22 text · 92 tall (947→1106 px)
+ *   approval card  approval_card.rs: padding 16, gap 12, radius 14, brand 40 % edge; hand 18;
+ *                  title 14/20 600 + Menlo; "82% sure" pill 24; preview on sunken, 16 in, radius
+ *                  10, 14/22; Reject / Approve pills 40 tall, 18 (14) in, icon 16, 14/20 600
+ *   run line       timeline_items.rs: creature 28, 13/18, badge 24 (12/16 600), 4 around
+ *   dock           dock.rs / dock_side.rs: 8 above, 16 below, 28 in; line 48 (radius 24, cookie
+ *                  32, 14/20); Reply all 96 × 48, Forward and Comment 48 round, 8 apart
+ *   toast          toast_view.rs: over the list, 16 up; pill ≥ 40, 16 / 8 in, check 16, 14/20 600
+ */
+
+@property --px {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+.pager-built {
+  /* The window fills the frame (54em wide); the iPhone (.pg-phone) sits over its sidebar. */
+  --px: calc(54em / 1280 * 4);
+  --canvas: #faf7f2;
+  --surface: #ffffff;
+  --dim: #f6f2eb;
+  --sunken: #f1ece4;
+  --hover: #e9e2d7;
+  --ink: #1b1815;
+  --ink2: #5f584f;
+  --ink3: #6e675d;
+  --line: rgba(27, 24, 21, 0.1);
+  --line-strong: rgba(27, 24, 21, 0.18);
+  --primary: #f2ae1c;
+  --on-primary: #1a1400;
+  --brand: #8a5600;
+  --brand-soft: rgba(242, 174, 28, 0.18);
+  --success: #146a40;
+  --success-soft: rgba(30, 143, 85, 0.12);
+  --warning: #94500a;
+  --shadow-card: 0 calc(1 * var(--px)) calc(2 * var(--px)) rgba(60, 44, 20, 0.05),
+    0 calc(4 * var(--px)) calc(16 * var(--px)) rgba(60, 44, 20, 0.05);
+  --shadow-float: 0 calc(12 * var(--px)) calc(40 * var(--px)) rgba(60, 44, 20, 0.16),
+    0 calc(2 * var(--px)) calc(6 * var(--px)) rgba(60, 44, 20, 0.06);
+  position: relative;
+  width: 56em;
+  height: 40em;
+  font-family: var(--font);
+  font-variation-settings: var(--rond-ui);
+  font-weight: 400;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-align: left;
+}
+
+.pager-built * { box-sizing: border-box; }
+
+/* glyphs at their real size */
+.pager-built .pg-g { display: block; flex: none; }
+.pager-built .pg-i10 { width: calc(10 * var(--px)); height: calc(10 * var(--px)); }
+.pager-built .pg-i15 { width: calc(15 * var(--px)); height: calc(15 * var(--px)); }
+.pager-built .pg-i16 { width: calc(16 * var(--px)); height: calc(16 * var(--px)); }
+.pager-built .pg-i18 { width: calc(18 * var(--px)); height: calc(18 * var(--px)); }
+.pager-built .pg-brand { color: var(--brand); }
+.pager-built .pg-success { color: var(--success); }
+.pager-built .pg-spin { animation: pg-turn 0.8s linear infinite; }
+@keyframes pg-turn {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- stage and window ---------- */
+
+/* The 56 × 40em frame is 1433.6 × 1024 pt; drawn at 4× and scaled to fit. */
+.pager-built .pg-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(1433.6 * var(--px));
+  height: calc(1024 * var(--px));
+  transform: scale(0.25);
+  transform-origin: 0 0;
+}
+
+.pager-built .pg-win {
+  position: absolute;
+  left: calc(23.7 * var(--px));
+  top: calc(62 * var(--px));
+  display: flex;
+  width: calc(1280 * var(--px));
+  height: calc(820 * var(--px));
+  overflow: hidden;
+  border-radius: calc(19 * var(--px));
+  background: var(--canvas);
+  box-shadow:
+    0 0 0 calc(1 * var(--px)) rgba(27, 24, 21, 0.12),
+    0 calc(36 * var(--px)) calc(80 * var(--px)) rgba(60, 44, 20, 0.22),
+    0 calc(8 * var(--px)) calc(22 * var(--px)) rgba(60, 44, 20, 0.12);
+  white-space: nowrap;
+}
+
+.pager-built .pg-lights i {
+  position: absolute;
+  z-index: 2;
+  top: calc(20 * var(--px));
+  left: calc(17.5 * var(--px));
+  width: calc(14 * var(--px));
+  height: calc(14 * var(--px));
+  border-radius: 50%;
+  background: #ec6a5e;
+  box-shadow: 0 0 0 calc(0.5 * var(--px)) rgba(0, 0, 0, 0.08) inset;
+}
+.pager-built .pg-lights i:nth-child(2) { left: calc(41 * var(--px)); background: #f4bf4f; }
+.pager-built .pg-lights i:nth-child(3) { left: calc(64.5 * var(--px)); background: #61c554; }
+
+/* ---------- avatars ---------- */
+
+.pager-built .pg-av {
+  position: relative;
+  display: block;
+  flex: none;
+}
+/* the creature at 1.2× its frame, centred, not clipped (avatar.rs SCALE) */
+.pager-built .pg-cr {
+  position: absolute;
+  top: -10%;
+  left: -10%;
+  width: 120%;
+  height: 120%;
+  overflow: visible;
+}
+.pager-built .pg-sparkle {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: calc(2 * var(--px)) solid var(--canvas);
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.pager-built .pg-card .pg-sparkle { border-color: var(--surface); }
+.pager-built .pg-disc {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-weight: 700;
+}
+.pager-built .pg-disc > span,
+.pager-built .pg-sparkle > span { display: block; }
+.pager-built .pg-disc .pg-g,
+.pager-built .pg-sparkle .pg-g { width: 100%; height: 100%; }
+.pager-built .pg-cookie {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+.pager-built .pg-cookie svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pager-built .pg-cookie b { position: relative; font-weight: 700; }
+
+/* ---------- sidebar (sidebar.rs, sidebar_rows.rs, sidebar_global.rs, menu/render.rs) ---------- */
+
+.pager-built .pg-side {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: calc(248 * var(--px));
+  height: 100%;
+  padding-top: calc(52 * var(--px));
+  border-right: calc(1 * var(--px)) solid var(--line);
+  background: var(--dim);
+}
+.pager-built .pg-wordmark {
+  display: flex;
+  align-items: center;
+  gap: calc(5.1 * var(--px));
+  padding: 0 calc(20 * var(--px)) calc(8 * var(--px));
+  font-size: calc(17 * var(--px));
+  line-height: calc(18.7 * var(--px));
+  font-weight: 780;
+  font-variation-settings: "ROND" 70;
+}
+.pager-built .pg-mark { display: block; width: calc(26 * var(--px)); height: calc(13.6 * var(--px)); }
+.pager-built .pg-word-mail { margin-left: calc(-0.85 * var(--px)); color: var(--ink2); }
+
+.pager-built .pg-nav {
+  display: flex;
+  flex-direction: column;
+  gap: calc(2 * var(--px));
+  padding: 0 calc(10 * var(--px)) calc(12 * var(--px));
+}
+.pager-built .pg-side-row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: calc(10 * var(--px));
+  height: calc(32 * var(--px));
+  padding: 0 calc(10 * var(--px));
+  border-radius: calc(10 * var(--px));
+  font-size: calc(14 * var(--px));
+  line-height: calc(20 * var(--px));
+  color: var(--ink2);
+}
+.pager-built .pg-side-row .pg-g { color: var(--ink3); }
+.pager-built .pg-global,
+.pager-built .pg-mailbox { font-weight: 500; }
+.pager-built .pg-mailbox.is-holds { font-weight: 600; color: var(--ink); }
+.pager-built .pg-folder { padding-left: calc(20 * var(--px)); }
+.pager-built .pg-count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(20 * var(--px));
+  height: calc(20 * var(--px));
+  margin-left: auto;
+  font-size: calc(12 * var(--px));
+  line-height: calc(16 * var(--px));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink3);
+}
+.pager-built .pg-count.is-strong { color: var(--brand); }
+.pager-built .pg-side-head {
+  padding: calc(16 * var(--px)) calc(10 * var(--px)) calc(4 * var(--px));
+  font-size: calc(12 * var(--px));
+  line-height: calc(16 * var(--px));
+  font-weight: 600;
+  color: var(--ink3);
+}
+
+.pager-built .pg-account {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--px));
+  height: calc(67 * var(--px));
+  padding: 0 calc(16 * var(--px));
+  border-top: calc(1 * var(--px)) solid var(--line);
+  background: var(--dim);
+  color: var(--ink3);
+}
+.pager-built .pg-account-text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.pager-built .pg-account-text b {
+  font-size: calc(13 * var(--px));
+  line-height: calc(17 * var(--px));
+  font-weight: 600;
+  color: var(--ink);
+}
+.pager-built .pg-account-text span { font-size: calc(12 * var(--px)); line-height: calc(16 * var(--px)); }
+
+/* ---------- list (list.rs, row.rs, row_parts.rs) ---------- */
+
+.pager-built .pg-list {
+  flex: none;
+  width: calc(400 * var(--px));
+  height: 100%;
+  border-right: calc(1 * var(--px)) solid var(--line);
+  background: var(--canvas);
+}
+.pager-built .pg-list-head {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--px));
+  height: calc(52 * var(--px));
+  padding: 0 calc(20 * var(--px));
+}
+.pager-built .pg-list-head b {
+  font-size: calc(17 * var(--px));
+  line-height: calc(22 * var(--px));
+  font-weight: 700;
+}
+.pager-built .pg-list-addr {
+  font-size: calc(13 * var(--px));
+  line-height: calc(18 * var(--px));
+  color: var(--ink3);
+}
+.pager-built .pg-list-count {
+  margin-left: auto;
+  font-size: calc(12 * var(--px));
+  line-height: calc(16 * var(--px));
+  font-variant-numeric: tabular-nums;
+  color: var(--ink3);
+}
+
+.pager-built .pg-iconbtn {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: calc(32 * var(--px));
+  height: calc(32 * var(--px));
+  border-radius: 50%;
+  color: var(--ink3);
+}
+.pager-built .pg-iconbtn.is-28 { width: calc(28 * var(--px)); height: calc(28 * var(--px)); }
+
+.pager-built .pg-row {
+  height: calc(84 * var(--px));
+  padding: calc(2 * var(--px)) calc(8 * var(--px));
+}
+.pager-built .pg-row-in {
+  display: flex;
+  height: 100%;
+  padding: calc(10 * var(--px));
+  border-radius: calc(10 * var(--px));
+}
+.pager-built .pg-row-in.is-selected { background: var(--hover); }
+.pager-built .pg-gutter {
+  display: flex;
+  flex: none;
+  align-items: center;
+  width: calc(14 * var(--px));
+  height: calc(20 * var(--px));
+}
+.pager-built .pg-gutter i {
+  width: calc(8 * var(--px));
+  height: calc(8 * var(--px));
+  border-radius: 50%;
+  background: var(--brand);
+}
+.pager-built .pg-row-av { flex: none; margin-right: calc(12 * var(--px)); padding-top: calc(2 * var(--px)); }
+.pager-built .pg-row-text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.pager-built .pg-row-line1 { display: flex; align-items: baseline; gap: calc(8 * var(--px)); }
+.pager-built .pg-row-who {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: calc(6 * var(--px));
+  min-width: 0;
+}
+.pager-built .pg-sender {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: calc(14 * var(--px));
+  line-height: calc(20 * var(--px));
+  font-weight: 500;
+  color: var(--ink2);
+}
+.pager-built .pg-row-count {
+  margin-left: calc(6 * var(--px));
+  font-size: calc(12 * var(--px));
+  line-height: calc(16 * var(--px));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink3);
+}
+.pager-built .pg-row-who > .pg-row-count { margin-left: 0; }
+.pager-built .pg-time {
+  flex: none;
+  font-size: calc(12 * var(--px));
+  line-height: calc(16 * var(--px));
+  font-variant-numeric: tabular-nums;
+  color: var(--ink3);
+}
+.pager-built .pg-subject {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: calc(14 * var(--px));
+  line-height: calc(20 * var(--px));
+}
+.pager-built .is-unread .pg-sender { font-weight: 600; color: var(--ink); }
+.pager-built .is-unread .pg-time { font-weight: 600; color: var(--brand); }
+.pager-built .is-unread .pg-subject { font-weight: 600; }
+.pager-built .pg-row-line3 { display: flex; align-items: center; gap: calc(6 * var(--px)); }
+.pager-built .pg-snippet {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: calc(13 * var(--px));
+  line-height: calc(18 * var(--px));
+  color: var(--ink3);
+}
+.pager-built .pg-by { font-weight: 500; color: var(--ink2); }
+
+/* two texts in one place, crossfading */
+.pager-built .pg-swap { display: inline-grid; max-width: 100%; vertical-align: top; }
+.pager-built .pg-snippet > .pg-swap { display: grid; }
+.pager-built .pg-swap > span {
+  grid-area: 1 / 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity 0.5s var(--ease-out, ease);
+}
+.pager-built .pg-swap-right { justify-items: end; }
+.pager-built .pg-swap-b { opacity: 0; }
+.pager-built .pg-swap.is-b .pg-swap-a { opacity: 0; }
+.pager-built .pg-swap.is-b .pg-swap-b { opacity: 1; }
+/* the list follows the thread: the row changes a moment after the reply lands */
+.pager-built .pg-list .pg-swap.is-b > span { transition-delay: 0.6s; }
+
+/* ---------- reader (reader.rs) ---------- */
+
+.pager-built .pg-reader {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  background: var(--canvas);
+}
+.pager-built .pg-toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: calc(4 * var(--px));
+  height: calc(52 * var(--px));
+  padding: 0 calc(20 * var(--px));
+}
+.pager-built .pg-toolbar-gap { width: 0; }
+.pager-built .pg-assignee {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--px));
+  height: calc(28 * var(--px));
+  padding: 0 calc(10 * var(--px)) 0 calc(4 * var(--px));
+  border-radius: 999em;
+  background: var(--sunken);
+  font-size: calc(12 * var(--px));
+  line-height: calc(16 * var(--px));
+  font-weight: 600;
+  color: var(--ink2);
+}
+.pager-built .pg-toolbar-count {
+  font-size: calc(12 * var(--px));
+  line-height: calc(16 * var(--px));
+  font-variant-numeric: tabular-nums;
+  color: var(--ink3);
+}
+
+.pager-built .pg-scroll { flex: 1; min-height: 0; overflow: hidden; }
+.pager-built .pg-col {
+  display: flex;
+  flex-direction: column;
+  gap: calc(18 * var(--px));
+  max-width: calc(820 * var(--px));
+  margin: 0 auto;
+  padding: 0 calc(28 * var(--px)) calc(40 * var(--px));
+}
+.pager-built .pg-thread-head { display: flex; flex-direction: column; gap: calc(12 * var(--px)); }
+.pager-built .pg-title {
+  margin: 0;
+  font-size: calc(20 * var(--px));
+  line-height: calc(26 * var(--px));
+  font-weight: 700;
+  color: var(--ink);
+}
+.pager-built .pg-people {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--px));
+  min-height: calc(28 * var(--px));
+}
+.pager-built .pg-place {
+  font-size: calc(12 * var(--px));
+  line-height: calc(16 * var(--px));
+  font-weight: 600;
+  color: var(--ink3);
+}
+.pager-built .pg-divider { width: calc(1 * var(--px)); height: calc(16 * var(--px)); background: var(--line); }
+.pager-built .pg-person {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--px));
+  height: calc(28 * var(--px));
+  padding: 0 calc(10 * var(--px)) 0 calc(4 * var(--px));
+  border: calc(1 * var(--px)) solid var(--line);
+  border-radius: 999em;
+  font-size: calc(12 * var(--px));
+  line-height: calc(16 * var(--px));
+  font-weight: 500;
+  color: var(--ink2);
+}
+
+.pager-built .pg-timeline { display: flex; flex-direction: column; }
+.pager-built .pg-item { padding-top: calc(12 * var(--px)); }
+/* A folding entry keeps room for its shadow inside the box that clips it. */
+.pager-built .pg-fold {
+  overflow: hidden;
+  margin: 0 calc(-24 * var(--px)) calc(-24 * var(--px));
+  padding: calc(12 * var(--px)) calc(24 * var(--px)) calc(24 * var(--px));
+}
+
+/* message card (message_card.rs) */
+.pager-built .pg-card {
+  display: flex;
+  flex-direction: column;
+  gap: calc(14 * var(--px));
+  padding: calc(20 * var(--px));
+  border-radius: calc(14 * var(--px));
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.pager-built .pg-card-head { display: flex; gap: calc(12 * var(--px)); }
+.pager-built .pg-card-who { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.pager-built .pg-card-line { display: flex; align-items: baseline; gap: calc(8 * var(--px)); }
+.pager-built .pg-card-line b {
+  font-size: calc(14 * var(--px));
+  line-height: calc(20 * var(--px));
+  font-weight: 600;
+}
+.pager-built .pg-card-addr {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: calc(13 * var(--px));
+  line-height: calc(18 * var(--px));
+  color: var(--ink3);
+}
+.pager-built .pg-card-time,
+.pager-built .pg-comment-time,
+.pager-built .pg-run-time,
+.pager-built .pg-approval-time {
+  flex: none;
+  font-size: calc(12 * var(--px));
+  line-height: calc(16 * var(--px));
+  font-variant-numeric: tabular-nums;
+  color: var(--ink3);
+}
+.pager-built .pg-to {
+  font-size: calc(13 * var(--px));
+  line-height: calc(18 * var(--px));
+  color: var(--ink3);
+}
+.pager-built .pg-body {
+  display: flex;
+  flex-direction: column;
+  gap: calc(12 * var(--px));
+  white-space: normal;
+}
+.pager-built .pg-body p {
+  margin: 0;
+  font-size: calc(15 * var(--px));
+  line-height: calc(23 * var(--px));
+}
+
+/* comment (comment_card.rs) */
+.pager-built .pg-comment { border-radius: calc(10 * var(--px)); background: var(--surface); }
+.pager-built .pg-comment-in {
+  display: flex;
+  gap: calc(12 * var(--px));
+  padding: calc(12 * var(--px));
+  border: calc(1 * var(--px)) solid rgba(148, 80, 10, 0.3);
+  border-radius: calc(10 * var(--px));
+  background: rgba(148, 80, 10, 0.07);
+}
+.pager-built .pg-comment-col { display: flex; flex: 1; flex-direction: column; gap: calc(4 * var(--px)); min-width: 0; }
+.pager-built .pg-comment-head {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--px));
+  font-size: calc(12 * var(--px));
+  line-height: calc(16 * var(--px));
+}
+.pager-built .pg-comment-head b {
+  font-size: calc(13 * var(--px));
+  line-height: calc(18 * var(--px));
+  font-weight: 600;
+}
+.pager-built .pg-comment-kind { display: flex; align-items: center; gap: calc(4 * var(--px)); color: var(--ink3); }
+.pager-built .pg-comment-time { margin-left: auto; }
+.pager-built .pg-comment-text {
+  margin: 0;
+  font-size: calc(14 * var(--px));
+  line-height: calc(22 * var(--px));
+  white-space: normal;
+}
+.pager-built .pg-comment-text mark {
+  padding: calc(2.5 * var(--px)) 0;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+
+/* run line (timeline_items.rs) */
+.pager-built .pg-run {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(12 * var(--px));
+  padding: calc(4 * var(--px));
+}
+.pager-built .pg-run-av { flex: none; margin-top: calc(2 * var(--px)); }
+.pager-built .pg-run-col { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.pager-built .pg-run-line {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--px));
+  font-size: calc(13 * var(--px));
+  line-height: calc(18 * var(--px));
+}
+.pager-built .pg-run-line b { font-weight: 600; }
+.pager-built .pg-run-verb { color: var(--ink3); }
+.pager-built .pg-run-time { margin-left: auto; }
+.pager-built .pg-run-progress {
+  overflow: hidden;
+  padding-top: calc(2 * var(--px));
+  font-size: calc(13 * var(--px));
+  line-height: calc(18 * var(--px));
+  color: var(--ink3);
+}
+.pager-built .pg-badge {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  height: calc(24 * var(--px));
+  padding: 0 calc(10 * var(--px));
+  border-radius: 999em;
+  font-size: calc(12 * var(--px));
+  line-height: calc(16 * var(--px));
+  font-weight: 600;
+}
+.pager-built .pg-badge.is-brand { background: var(--brand-soft); color: var(--brand); }
+.pager-built .pg-badge.is-success { background: var(--success-soft); color: var(--success); }
+
+/* approval card (approval_card.rs) */
+.pager-built .pg-approval {
+  display: flex;
+  flex-direction: column;
+  gap: calc(12 * var(--px));
+  padding: calc(16 * var(--px));
+  border: calc(1 * var(--px)) solid rgba(138, 86, 0, 0.4);
+  border-radius: calc(14 * var(--px));
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.pager-built .pg-approval-head { display: flex; align-items: center; gap: calc(8 * var(--px)); }
+.pager-built .pg-approval-title {
+  display: flex;
+  flex: 1;
+  gap: calc(4 * var(--px));
+  min-width: 0;
+  font-size: calc(14 * var(--px));
+  line-height: calc(20 * var(--px));
+  font-weight: 600;
+}
+.pager-built .pg-approval-title code { font-family: Menlo, ui-monospace, monospace; font-weight: 600; }
+.pager-built .pg-pill {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: calc(24 * var(--px));
+  padding: 0 calc(10 * var(--px));
+  border-radius: 999em;
+  background: var(--sunken);
+  font-size: calc(12 * var(--px));
+  line-height: calc(16 * var(--px));
+  font-weight: 600;
+  color: var(--ink2);
+}
+.pager-built .pg-preview {
+  position: relative;
+  padding: calc(16 * var(--px));
+  border-radius: calc(10 * var(--px));
+  background: var(--sunken);
+  font-size: calc(14 * var(--px));
+  line-height: calc(22 * var(--px));
+  white-space: pre-wrap;
+}
+.pager-built .pg-preview-full { visibility: hidden; }
+.pager-built .pg-preview-typed {
+  position: absolute;
+  top: calc(16 * var(--px));
+  right: calc(16 * var(--px));
+  left: calc(16 * var(--px));
+}
+.pager-built .pg-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(8 * var(--px));
+}
+.pager-built .pg-button {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--px));
+  height: calc(40 * var(--px));
+  padding: 0 calc(18 * var(--px)) 0 calc(14 * var(--px));
+  border-radius: 999em;
+  font-size: calc(14 * var(--px));
+  line-height: calc(20 * var(--px));
+  font-weight: 600;
+  transition:
+    background-color 0.25s var(--ease-out, ease),
+    opacity 0.3s var(--ease-out, ease);
+}
+.pager-built .pg-button.is-secondary { background: var(--sunken); color: var(--ink); }
+.pager-built .pg-button.is-success { background: var(--success); color: #fff; }
+.pager-built .pg-button.is-success.is-hover {
+  background: rgba(20, 106, 64, 0.9);
+  transition-delay: 0.8s;
+}
+.pager-built .pg-button.is-dim { opacity: 0.6; }
+
+/* dock (dock.rs, dock_side.rs) */
+.pager-built .pg-dock { flex: none; background: var(--canvas); }
+.pager-built .pg-dock-in {
+  position: relative;
+  max-width: calc(820 * var(--px));
+  margin: 0 auto;
+  padding: calc(8 * var(--px)) calc(28 * var(--px)) calc(16 * var(--px));
+}
+.pager-built .pg-dock-line {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--px));
+  height: calc(48 * var(--px));
+  margin-right: calc(216 * var(--px));
+  padding: 0 calc(8 * var(--px));
+  border: calc(1 * var(--px)) solid var(--line);
+  border-radius: calc(24 * var(--px));
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  font-size: calc(14 * var(--px));
+  line-height: calc(20 * var(--px));
+  color: var(--ink3);
+}
+.pager-built .pg-dock-side {
+  position: absolute;
+  right: calc(28 * var(--px));
+  bottom: calc(16 * var(--px));
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--px));
+}
+.pager-built .pg-dock-replyall,
+.pager-built .pg-dock-round {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(48 * var(--px));
+  border: calc(1 * var(--px)) solid var(--line);
+  border-radius: 999em;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--ink2);
+}
+.pager-built .pg-dock-replyall {
+  width: calc(96 * var(--px));
+  font-size: calc(13 * var(--px));
+  font-weight: 600;
+}
+.pager-built .pg-dock-round { width: calc(48 * var(--px)); }
+.pager-built .pg-dock-round.is-comment {
+  border-color: rgba(148, 80, 10, 0.35);
+  background: linear-gradient(rgba(148, 80, 10, 0.08), rgba(148, 80, 10, 0.08)), var(--surface);
+  color: var(--warning);
+}
+
+/* toast (toast_view.rs) */
+.pager-built .pg-toast-wrap {
+  position: absolute;
+  bottom: calc(16 * var(--px));
+  left: calc(248 * var(--px));
+  display: flex;
+  justify-content: center;
+  width: calc(400 * var(--px));
+}
+.pager-built .pg-toast {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--px));
+  min-height: calc(40 * var(--px));
+  padding: calc(6 * var(--px)) calc(8 * var(--px)) calc(6 * var(--px)) calc(16 * var(--px));
+  border: calc(1 * var(--px)) solid var(--line);
+  border-radius: 999em;
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+}
+.pager-built .pg-toast b {
+  font-size: calc(14 * var(--px));
+  line-height: calc(20 * var(--px));
+  font-weight: 600;
+}
+
+/* the person's pointer: the macOS arrow with Priya's creature beside it */
+.pager-built .pg-pointer {
+  position: absolute;
+  z-index: 3;
+  width: 0;
+  height: 0;
+}
+.pager-built .pg-arrow {
+  position: absolute;
+  top: calc(-1.5 * var(--px));
+  left: calc(-1.5 * var(--px));
+  width: calc(17 * var(--px));
+  height: calc(25 * var(--px));
+  filter: drop-shadow(0 calc(1 * var(--px)) calc(2 * var(--px)) rgba(0, 0, 0, 0.3));
+}
+.pager-built .pg-pointer-face {
+  position: absolute;
+  top: calc(21 * var(--px));
+  left: calc(15 * var(--px));
+  filter: drop-shadow(0 calc(1 * var(--px)) calc(2 * var(--px)) rgba(60, 44, 20, 0.25));
+}
+
+/*
+ * Tracking. Pager for Mac draws its own static Allo (assets/fonts/allo/*.otf), a wider cut than
+ * the site's AlloVariable: the same cap height, 7 % more x-height, 11 % more advance (measured
+ * over the same text at each weight). Rather than ship 120 KB per weight for a texture, the site's
+ * Allo gets the difference as tracking, so lines, wraps and truncations fall where the app's do:
+ * 0.053em at 400, 0.049 at 500, 0.045 at 600, 0.040 at 700, 0.037 at 780. --track is a token
+ * (unregistered), so each element resolves the em against its own font size.
+ */
+.pager-built { --track: 0.053em; }
+.pager-built * { letter-spacing: var(--track); }
+.pager-built .pg-global,
+.pager-built .pg-mailbox,
+.pager-built .pg-sender,
+.pager-built .pg-row-count,
+.pager-built .pg-by,
+.pager-built .pg-person { --track: 0.049em; }
+.pager-built .pg-mailbox.is-holds,
+.pager-built .pg-count,
+.pager-built .pg-side-head,
+.pager-built .pg-account-text b,
+.pager-built .is-unread .pg-sender,
+.pager-built .is-unread .pg-time,
+.pager-built .is-unread .pg-subject,
+.pager-built .pg-assignee,
+.pager-built .pg-place,
+.pager-built .pg-card-line b,
+.pager-built .pg-comment-head b,
+.pager-built .pg-comment-text mark,
+.pager-built .pg-run-line b,
+.pager-built .pg-badge,
+.pager-built .pg-approval-title,
+.pager-built .pg-pill,
+.pager-built .pg-button,
+.pager-built .pg-dock-replyall,
+.pager-built .pg-toast b { --track: 0.045em; }
+.pager-built .pg-list-head b,
+.pager-built .pg-title,
+.pager-built .pg-disc,
+.pager-built .pg-cookie { --track: 0.04em; }
+.pager-built .pg-wordmark { --track: 0.037em; }
+.pager-built .pg-approval-title code { --track: 0; }
+
+/* Pager for iPhone, the same mailbox, over the window's sidebar (Reel's phone, the app's own
+   screens), so the thread and its approval stay in view. */
+.pager-built .pg-phone {
+  --w: 11.4em;
+  position: absolute;
+  left: 0.3em;
+  top: 7.4em;
+  z-index: 2;
+  rotate: -3deg;
+}
